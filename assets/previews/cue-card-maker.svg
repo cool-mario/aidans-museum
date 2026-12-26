@@ -1,0 +1,337 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820">
+<foreignObject width="1200" height="820">
+<div class="screen" xmlns="http://www.w3.org/1999/xhtml">
+  <style><![CDATA[
+  div.screen{
+    --ink:#1c1b19;
+    --paper:#f2e9d8;
+    --paper-line:#d9c9a3;
+    --card-paper:#fffcf4;
+    --card-line:#e8ddc4;
+    --rule-red:#a8331f;
+    --highlighter:#f5c518;
+    --highlighter-dark:#c99e0e;
+    --desk:#16283f;
+    --desk-2:#1e3a5f;
+    --desk-line:rgba(242,233,216,0.08);
+    --muted:#8b8377;
+    --paper-muted:#6b6455;
+  }
+  *{box-sizing:border-box;}
+  html,div.screen{margin:0;padding:0;}
+  div.screen{
+    background:
+      radial-gradient(var(--desk-line) 1px, transparent 1px) 0 0/22px 22px,
+      var(--desk);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:820px;
+  }
+  .desk{
+    max-width:1180px;
+    margin:0 auto;
+    padding:2.5rem 1.5rem 4rem;
+  }
+  header{
+    text-align:center;
+    margin-bottom:2.25rem;
+  }
+  header h1{
+    font-family:'Special Elite', monospace;
+    font-weight:400;
+    font-size:2.1rem;
+    letter-spacing:.03em;
+    color:var(--highlighter);
+    margin:0 0 .6rem;
+    cursor:default;
+  }
+  header h1 .caret{
+    display:inline-block;
+    width:.11em;
+    height:1em;
+    margin-left:.06em;
+    background:var(--highlighter);
+    vertical-align:-0.12em;
+    opacity:1;
+    transition:opacity .6s ease;
+  }
+  header h1 .caret.caret-hidden{
+    opacity:0;
+    animation:none;
+  }
+
+
+  header p{
+    color:#cdd6e2;
+    max-width:620px;
+    margin:0 auto;
+    line-height:1.55;
+    font-size:.98rem;
+  }
+  header p strong{color:var(--paper);}
+  kbd{
+    background:rgba(242,233,216,0.12);
+    border:1px solid rgba(242,233,216,0.25);
+    border-radius:4px;
+    padding:.05em .4em;
+    font-family:inherit;
+    font-size:.9em;
+  }
+
+  main.panels{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:2.25rem;
+    align-items:start;
+  }
+
+
+  section.panel{position:relative;}
+
+  .tab{
+    position:absolute;
+    top:-1.1rem;
+    left:1.4rem;
+    font-family:'Special Elite', monospace;
+    font-size:.72rem;
+    letter-spacing:.12em;
+    padding:.4rem .8rem .5rem;
+    border-radius:5px 5px 0 0;
+    z-index:2;
+  }
+  .script-panel .tab{background:var(--desk-2); color:var(--paper);}
+  .cards-panel .tab{background:var(--highlighter); color:var(--ink);}
+
+
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.6rem;
+    align-items:center;
+    background:var(--desk-2);
+    padding:.9rem .9rem .9rem 1.4rem;
+    border-radius:10px 10px 0 0;
+  }
+  .toolbar .hint{
+    font-size:.78rem;
+    color:#b7c2d1;
+    margin-left:auto;
+    white-space:nowrap;
+  }
+  button{
+    font-family:'IBM Plex Sans', sans-serif;
+    cursor:pointer;
+  }
+  .highlighter-btn{
+    position:relative;
+    background:linear-gradient(180deg, var(--highlighter), var(--highlighter-dark));
+    border:2px solid var(--ink);
+    border-radius:6px 6px 3px 3px;
+    padding:.5rem 1rem;
+    font-family:'Special Elite', monospace;
+    font-size:.85rem;
+    letter-spacing:.06em;
+    color:var(--ink);
+    box-shadow:0 3px 0 #0c0b0a;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .highlighter-btn::before{
+    content:'';
+    position:absolute;
+    top:-6px; left:9px; right:9px; height:6px;
+    background:var(--ink);
+    border-radius:2px 2px 0 0;
+  }
+  .highlighter-btn:hover{filter:brightness(1.04);}
+  .highlighter-btn.active,
+  .highlighter-btn:active{
+    transform:translateY(3px);
+    box-shadow:0 0 0 #0c0b0a;
+  }
+  .ghost-btn{
+    background:transparent;
+    border:1.5px solid rgba(242,233,216,0.4);
+    color:var(--paper);
+    border-radius:6px;
+    padding:.5rem .8rem;
+    font-size:.8rem;
+  }
+  .ghost-btn:hover{border-color:var(--paper); background:rgba(242,233,216,0.08);}
+
+  #editor{
+    min-height:420px;
+    background:var(--paper);
+    background-image:repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 1.68em,
+      var(--paper-line) 1.68em,
+      var(--paper-line) calc(1.68em + 1px)
+    );
+    line-height:1.68em;
+    padding:1.2em 1.4em 2em;
+    border-radius:0 0 10px 10px;
+    color:var(--ink);
+    font-size:1.02rem;
+    outline:none;
+    box-shadow:0 14px 26px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.2) inset;
+  }
+  #editor:focus-visible{outline:3px solid var(--highlighter); outline-offset:-3px;}
+  #editor b, #editor strong{
+    background:linear-gradient(180deg, transparent 58%, rgba(245,197,24,0.55) 58%);
+    font-weight:700;
+  }
+  #editor:empty::before{
+    content:'Paste or type your answer here…';
+    color:var(--paper-muted);
+    font-style:italic;
+  }
+
+
+  .cards-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--desk-2);
+    padding:.9rem 1.1rem;
+    border-radius:10px 10px 0 0;
+  }
+  #cardCount{font-size:.8rem; color:#b7c2d1;}
+  .copy-all-btn{
+    background:var(--paper);
+    color:var(--ink);
+    border:none;
+    border-radius:6px;
+    padding:.5rem .9rem;
+    font-size:.82rem;
+    font-weight:600;
+  }
+  .copy-all-btn:hover{background:var(--highlighter);}
+
+  .cards-stack{
+    background:var(--desk-2);
+    background-image:radial-gradient(rgba(242,233,216,0.06) 1px, transparent 1px);
+    background-size:16px 16px;
+    min-height:420px;
+    padding:1.6rem 1.4rem;
+    border-radius:0 0 10px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:1.1rem;
+  }
+  .empty-state{
+    margin:auto;
+    text-align:center;
+    color:#aeb9c8;
+    font-style:italic;
+    font-size:.92rem;
+    max-width:280px;
+    line-height:1.6;
+  }
+  .card{
+    position:relative;
+    background:var(--card-paper);
+    background-image:repeating-linear-gradient(
+      to bottom, transparent, transparent 1.5em,
+      var(--card-line) 1.5em, var(--card-line) calc(1.5em + 1px)
+    );
+    border-left:5px solid var(--rule-red);
+    border-radius:3px;
+    padding:.95rem 2.2rem .95rem 1.1rem;
+    box-shadow:0 6px 14px rgba(0,0,0,0.28);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:nth-child(even){transform:rotate(.5deg);}
+  .card:nth-child(odd){transform:rotate(-.4deg);}
+  .card:hover{transform:rotate(0deg) translateY(-2px); box-shadow:0 10px 20px rgba(0,0,0,0.32);}
+
+  .card-title{
+    font-family:'Special Elite', monospace;
+    font-size:.82rem;
+    letter-spacing:.1em;
+    color:var(--rule-red);
+    margin:0 0 .35rem;
+  }
+  .card-div.screen-line{
+    color:var(--ink);
+    font-size:1.05rem;
+    line-height:1.55;
+  }
+  .card-div.screen-line + .card-div.screen-line{margin-top:.3rem;}
+  .card-copy-btn{
+    position:absolute;
+    top:.6rem; right:.6rem;
+    width:28px; height:28px;
+    display:flex; align-items:center; justify-content:center;
+    background:transparent;
+    border:none;
+    border-radius:5px;
+    color:var(--paper-muted);
+    opacity:.55;
+  }
+  .card-copy-btn:hover, .card-copy-btn:focus-visible{
+    opacity:1;
+    background:rgba(168,51,31,0.1);
+    color:var(--rule-red);
+  }
+  .card-copy-btn svg{width:16px; height:16px;}
+  button:focus-visible, .tab:focus-visible{
+    outline:3px solid var(--highlighter);
+    outline-offset:2px;
+  }
+
+a.archive-link {
+  display:inline-flex; align-items:center; gap:5px; min-height:34px;
+  font:500 13px/1.2 system-ui,sans-serif; letter-spacing:0; white-space:nowrap;
+  text-decoration:none; color:inherit; padding:0 9px;
+  border:1px solid #ffffff42; border-radius:6px;
+}
+a.archive-link:hover { background:#ffffff12; border-color:currentColor }
+a.archive-link:focus-visible { outline:2px solid currentColor; outline-offset:3px }
+.archive-heading { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.archive-heading .eyebrow { margin:0 }
+.mark-row .archive-link { margin-left:auto }
+header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
+
+
+.hero-inner .archive-heading { margin-bottom:18px }
+.header-inner a.archive-link { margin-left:auto; color:var(--parchment) }
+.desk > header { position:relative }
+.desk > header .archive-link { position:absolute; top:0; left:0 }
+
+
+.screen {width:100%;height:100%;overflow:hidden;pointer-events:none} * {animation:none!important;transition:none!important}]]></style><div class="desk">
+    <header>
+      <a class="archive-link" aria-label="Back to archive">← Archive</a>
+      <h1 aria-label="Cue Card Maker"><span id="titleText" aria-hidden="true">Cue Card Maker</span><span class="caret" aria-hidden="true"/></h1>
+      <p>Type or paste your answer on the left. Bold the phrases you actually want to remember — <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>B</kbd>, or the highlighter button. Everything else stays out of the way. Your cue cards build themselves on the right.</p>
+    </header>
+
+    <main class="panels">
+      <section class="panel script-panel">
+        <div class="tab">SCRIPT</div>
+        <div class="toolbar">
+          <button class="highlighter-btn" id="boldBtn" title="Bold (Ctrl/Cmd+B)">BOLD</button>
+          <button class="ghost-btn" id="clearFormatBtn">Clear formatting</button>
+          <button class="ghost-btn" id="eraseBtn">Erase all</button>
+          <button class="ghost-btn" id="exampleBtn">Load example</button>
+          <span class="hint">Select text first</span>
+        </div>
+        <div id="editor" spellcheck="false"><div>Situation:</div><div>During my <b>sophomore</b> year, I joined a <b>three-person</b> research team for a <b>Research &amp; Creativity Showcase</b>. Our goal was to <b>conduct an independent project</b> on how different <b>diets affect cricket growth</b> and <b>present</b> our findings to <b>biology faculty</b>.</div><div><br/></div><div>Task:</div><div>I was responsible for <b>designing the feeding protocol</b>, <b>tracking growth data</b> for <b>six weeks</b>, and making sure our results were <b>reproducible</b> enough to defend in front of <b>skeptical professors</b>.</div><div><br/></div><div>Action:</div><div>I <b>standardized measurement times</b>, built a <b>simple spreadsheet model</b> to catch outliers early, and when the first batch of data looked off, I <b>redesigned the control group</b> instead of hiding the noise.</div><div><br/></div><div>Result:</div><div>We presented <b>clean, defensible data</b>, earned a <b>top-3 finish</b> among <b>40 teams</b>, and I learned to <b>trust a process over a single result</b>.</div></div>
+      </section>
+
+      <section class="panel cards-panel">
+        <div class="tab">CUE CARDS</div>
+        <div class="cards-toolbar">
+          <span id="cardCount">4 cards</span>
+          <button class="copy-all-btn" id="copyAllBtn">Copy all</button>
+        </div>
+        <div class="cards-stack" id="cardsOutput"><div class="card"><div class="card-title">SITUATION</div><div class="card-body-line">sophomore • three-person • Research &amp; Creativity Showcase • conduct an independent project • diets affect cricket growth • present • biology faculty</div><button class="card-copy-btn"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div><div class="card"><div class="card-title">TASK</div><div class="card-body-line">designing the feeding protocol • tracking growth data • six weeks • reproducible • skeptical professors</div><button class="card-copy-btn"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div><div class="card"><div class="card-title">ACTION</div><div class="card-body-line">standardized measurement times • simple spreadsheet model • redesigned the control group</div><button class="card-copy-btn"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div><div class="card"><div class="card-title">RESULT</div><div class="card-body-line">clean, defensible data • top-3 finish • 40 teams • trust a process over a single result</div><button class="card-copy-btn"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div>
+      </section>
+    </main>
+  </div>
+
+</div>
+
+</foreignObject>
+</svg>

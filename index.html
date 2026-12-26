@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aidan’s Museum</title>
+  <meta name="description" content="Aidan’s personal collection of curious web experiments. Pick an exhibit to play.">
+  <link rel="icon" href="./assets/illustrations/museum.svg" type="image/svg+xml">
+  <script src="./assets/js/theme.js"></script>
+  <link rel="stylesheet" href="./assets/css/museum.css">
+  <script defer src="./projects.js"></script>
+  <script defer src="./assets/js/museum.js"></script>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <img class="stamp" src="./assets/illustrations/admit.svg" width="160" height="95" alt="">
+      <button id="theme" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2a9 9 0 0 1-11-11A9 9 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <img class="emblem" src="./assets/illustrations/museum.svg" alt="" width="200" height="100">
+      <h1>Aidan’s Museum</h1>
+      <p>A collection of curious web experiments</p>
+    </header>
+    <main>
+      <div class="toolbar">
+        <h2 id="heading">
+          <svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 7V4h9l2 3h10v3M1 9l2 12h20l2-12zM9 13h8"/></svg>
+          The Collection
+        </h2>
+        <div class="rule"></div>
+        <button id="surprise" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-14 12 12)"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 7.5h.1m9 0h.1M12 12h.1m-4.6 4.5h.1m9 0h.1" stroke-width="3"/></g></svg>
+          Surprise me
+        </button>
+      </div>
+      <div id="collection" aria-labelledby="heading"></div>
+      <p id="error" role="alert" hidden>The exhibit list couldn’t load. Check that projects.js is available and contains a valid list.</p>
+      <noscript>Enable JavaScript to open the exhibit catalog.</noscript>
+      <template id="exhibit">
+        <a class="card">
+          <div class="picture">
+            <div class="strip">
+              <img alt="" width="600" height="410">
+            </div>
+          </div>
+          <span class="name"></span>
+          <span class="description" hidden></span>
+        </a>
+      </template>
+    </main>
+    <footer aria-hidden="true">
+      <svg viewBox="0 0 250 32"><path d="M3 16l95-1m54 1 95 1M100 16l5-3 5 3-5 3zm40 0 5-3 5 3-5 3zM125 2q1 13 11 14-10 1-11 14-1-13-11-14 10-1 11-14Z"/></svg>
+    </footer>
+  </div>
+</body>
+</html>

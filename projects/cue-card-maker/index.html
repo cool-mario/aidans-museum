@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cue Card Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c1b19;
+    --paper:#f2e9d8;
+    --paper-line:#d9c9a3;
+    --card-paper:#fffcf4;
+    --card-line:#e8ddc4;
+    --rule-red:#a8331f;
+    --highlighter:#f5c518;
+    --highlighter-dark:#c99e0e;
+    --desk:#16283f;
+    --desk-2:#1e3a5f;
+    --desk-line:rgba(242,233,216,0.08);
+    --muted:#8b8377;
+    --paper-muted:#6b6455;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(var(--desk-line) 1px, transparent 1px) 0 0/22px 22px,
+      var(--desk);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+  }
+  .desk{
+    max-width:1180px;
+    margin:0 auto;
+    padding:2.5rem 1.5rem 4rem;
+  }
+  header{
+    text-align:center;
+    margin-bottom:2.25rem;
+  }
+  header h1{
+    font-family:'Special Elite', monospace;
+    font-weight:400;
+    font-size:2.1rem;
+    letter-spacing:.03em;
+    color:var(--highlighter);
+    margin:0 0 .6rem;
+    cursor:default;
+  }
+  header h1 .caret{
+    display:inline-block;
+    width:.11em;
+    height:1em;
+    margin-left:.06em;
+    background:var(--highlighter);
+    vertical-align:-0.12em;
+    opacity:1;
+    transition:opacity .6s ease;
+  }
+  header h1 .caret.caret-hidden{
+    opacity:0;
+    animation:none;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    header h1 .caret{ animation:caret-blink 1s steps(1) infinite; }
+  }
+  @keyframes caret-blink{ 50%{opacity:0;} }
+  header p{
+    color:#cdd6e2;
+    max-width:620px;
+    margin:0 auto;
+    line-height:1.55;
+    font-size:.98rem;
+  }
+  header p strong{color:var(--paper);}
+  kbd{
+    background:rgba(242,233,216,0.12);
+    border:1px solid rgba(242,233,216,0.25);
+    border-radius:4px;
+    padding:.05em .4em;
+    font-family:inherit;
+    font-size:.9em;
+  }
+
+  main.panels{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:2.25rem;
+    align-items:start;
+  }
+  @media (max-width:880px){
+    main.panels{grid-template-columns:1fr;}
+  }
+
+  section.panel{position:relative;}
+
+  .tab{
+    position:absolute;
+    top:-1.1rem;
+    left:1.4rem;
+    font-family:'Special Elite', monospace;
+    font-size:.72rem;
+    letter-spacing:.12em;
+    padding:.4rem .8rem .5rem;
+    border-radius:5px 5px 0 0;
+    z-index:2;
+  }
+  .script-panel .tab{background:var(--desk-2); color:var(--paper);}
+  .cards-panel .tab{background:var(--highlighter); color:var(--ink);}
+
+  /* ---------- Script (input) panel ---------- */
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.6rem;
+    align-items:center;
+    background:var(--desk-2);
+    padding:.9rem .9rem .9rem 1.4rem;
+    border-radius:10px 10px 0 0;
+  }
+  .toolbar .hint{
+    font-size:.78rem;
+    color:#b7c2d1;
+    margin-left:auto;
+    white-space:nowrap;
+  }
+  button{
+    font-family:'IBM Plex Sans', sans-serif;
+    cursor:pointer;
+  }
+  .highlighter-btn{
+    position:relative;
+    background:linear-gradient(180deg, var(--highlighter), var(--highlighter-dark));
+    border:2px solid var(--ink);
+    border-radius:6px 6px 3px 3px;
+    padding:.5rem 1rem;
+    font-family:'Special Elite', monospace;
+    font-size:.85rem;
+    letter-spacing:.06em;
+    color:var(--ink);
+    box-shadow:0 3px 0 #0c0b0a;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .highlighter-btn::before{
+    content:'';
+    position:absolute;
+    top:-6px; left:9px; right:9px; height:6px;
+    background:var(--ink);
+    border-radius:2px 2px 0 0;
+  }
+  .highlighter-btn:hover{filter:brightness(1.04);}
+  .highlighter-btn.active,
+  .highlighter-btn:active{
+    transform:translateY(3px);
+    box-shadow:0 0 0 #0c0b0a;
+  }
+  .ghost-btn{
+    background:transparent;
+    border:1.5px solid rgba(242,233,216,0.4);
+    color:var(--paper);
+    border-radius:6px;
+    padding:.5rem .8rem;
+    font-size:.8rem;
+  }
+  .ghost-btn:hover{border-color:var(--paper); background:rgba(242,233,216,0.08);}
+
+  #editor{
+    min-height:420px;
+    background:var(--paper);
+    background-image:repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 1.68em,
+      var(--paper-line) 1.68em,
+      var(--paper-line) calc(1.68em + 1px)
+    );
+    line-height:1.68em;
+    padding:1.2em 1.4em 2em;
+    border-radius:0 0 10px 10px;
+    color:var(--ink);
+    font-size:1.02rem;
+    outline:none;
+    box-shadow:0 14px 26px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.2) inset;
+  }
+  #editor:focus-visible{outline:3px solid var(--highlighter); outline-offset:-3px;}
+  #editor b, #editor strong{
+    background:linear-gradient(180deg, transparent 58%, rgba(245,197,24,0.55) 58%);
+    font-weight:700;
+  }
+  #editor:empty::before{
+    content:'Paste or type your answer here…';
+    color:var(--paper-muted);
+    font-style:italic;
+  }
+
+  /* ---------- Cue cards (output) panel ---------- */
+  .cards-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--desk-2);
+    padding:.9rem 1.1rem;
+    border-radius:10px 10px 0 0;
+  }
+  #cardCount{font-size:.8rem; color:#b7c2d1;}
+  .copy-all-btn{
+    background:var(--paper);
+    color:var(--ink);
+    border:none;
+    border-radius:6px;
+    padding:.5rem .9rem;
+    font-size:.82rem;
+    font-weight:600;
+  }
+  .copy-all-btn:hover{background:var(--highlighter);}
+
+  .cards-stack{
+    background:var(--desk-2);
+    background-image:radial-gradient(rgba(242,233,216,0.06) 1px, transparent 1px);
+    background-size:16px 16px;
+    min-height:420px;
+    padding:1.6rem 1.4rem;
+    border-radius:0 0 10px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:1.1rem;
+  }
+  .empty-state{
+    margin:auto;
+    text-align:center;
+    color:#aeb9c8;
+    font-style:italic;
+    font-size:.92rem;
+    max-width:280px;
+    line-height:1.6;
+  }
+  .card{
+    position:relative;
+    background:var(--card-paper);
+    background-image:repeating-linear-gradient(
+      to bottom, transparent, transparent 1.5em,
+      var(--card-line) 1.5em, var(--card-line) calc(1.5em + 1px)
+    );
+    border-left:5px solid var(--rule-red);
+    border-radius:3px;
+    padding:.95rem 2.2rem .95rem 1.1rem;
+    box-shadow:0 6px 14px rgba(0,0,0,0.28);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:nth-child(even){transform:rotate(.5deg);}
+  .card:nth-child(odd){transform:rotate(-.4deg);}
+  .card:hover{transform:rotate(0deg) translateY(-2px); box-shadow:0 10px 20px rgba(0,0,0,0.32);}
+  @media (prefers-reduced-motion:reduce){
+    .card, .card:hover{transition:none; transform:none;}
+  }
+  .card-title{
+    font-family:'Special Elite', monospace;
+    font-size:.82rem;
+    letter-spacing:.1em;
+    color:var(--rule-red);
+    margin:0 0 .35rem;
+  }
+  .card-body-line{
+    color:var(--ink);
+    font-size:1.05rem;
+    line-height:1.55;
+  }
+  .card-body-line + .card-body-line{margin-top:.3rem;}
+  .card-copy-btn{
+    position:absolute;
+    top:.6rem; right:.6rem;
+    width:28px; height:28px;
+    display:flex; align-items:center; justify-content:center;
+    background:transparent;
+    border:none;
+    border-radius:5px;
+    color:var(--paper-muted);
+    opacity:.55;
+  }
+  .card-copy-btn:hover, .card-copy-btn:focus-visible{
+    opacity:1;
+    background:rgba(168,51,31,0.1);
+    color:var(--rule-red);
+  }
+  .card-copy-btn svg{width:16px; height:16px;}
+  button:focus-visible, .tab:focus-visible{
+    outline:3px solid var(--highlighter);
+    outline-offset:2px;
+  }
+</style>
+<link rel="stylesheet" href="../../assets/css/back-button.css">
+</head>
+<body>
+  <div class="desk">
+    <header>
+      <a class="archive-link" href="../../index.html" aria-label="Back to archive">← Archive</a>
+      <h1 aria-label="Cue Card Maker"><span id="titleText" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h1>
+      <p>Type or paste your answer on the left. Bold the phrases you actually want to remember — <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>B</kbd>, or the highlighter button. Everything else stays out of the way. Your cue cards build themselves on the right.</p>
+    </header>
+
+    <main class="panels">
+      <section class="panel script-panel">
+        <div class="tab">SCRIPT</div>
+        <div class="toolbar">
+          <button class="highlighter-btn" id="boldBtn" title="Bold (Ctrl/Cmd+B)">BOLD</button>
+          <button class="ghost-btn" id="clearFormatBtn">Clear formatting</button>
+          <button class="ghost-btn" id="eraseBtn">Erase all</button>
+          <button class="ghost-btn" id="exampleBtn">Load example</button>
+          <span class="hint">Select text first</span>
+        </div>
+        <div id="editor" contenteditable="true" spellcheck="false"></div>
+      </section>
+
+      <section class="panel cards-panel">
+        <div class="tab">CUE CARDS</div>
+        <div class="cards-toolbar">
+          <span id="cardCount">0 cards</span>
+          <button class="copy-all-btn" id="copyAllBtn">Copy all</button>
+        </div>
+        <div class="cards-stack" id="cardsOutput"></div>
+      </section>
+    </main>
+  </div>
+
+<script>
+(function(){
+  const editor = document.getElementById('editor');
+  const cardsOutput = document.getElementById('cardsOutput');
+  const cardCount = document.getElementById('cardCount');
+  const boldBtn = document.getElementById('boldBtn');
+
+  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  const EXAMPLE_HTML =
+    '<div>Situation:</div>' +
+    '<div>During my <b>sophomore</b> year, I joined a <b>three-person</b> research team for a <b>Research &amp; Creativity Showcase</b>. Our goal was to <b>conduct an independent project</b> on how different <b>diets affect cricket growth</b> and <b>present</b> our findings to <b>biology faculty</b>.</div>' +
+    '<div><br></div>' +
+    '<div>Task:</div>' +
+    '<div>I was responsible for <b>designing the feeding protocol</b>, <b>tracking growth data</b> for <b>six weeks</b>, and making sure our results were <b>reproducible</b> enough to defend in front of <b>skeptical professors</b>.</div>' +
+    '<div><br></div>' +
+    '<div>Action:</div>' +
+    '<div>I <b>standardized measurement times</b>, built a <b>simple spreadsheet model</b> to catch outliers early, and when the first batch of data looked off, I <b>redesigned the control group</b> instead of hiding the noise.</div>' +
+    '<div><br></div>' +
+    '<div>Result:</div>' +
+    '<div>We presented <b>clean, defensible data</b>, earned a <b>top-3 finish</b> among <b>40 teams</b>, and I learned to <b>trust a process over a single result</b>.</div>';
+
+  try { document.execCommand('defaultParagraphSeparator', false, 'div'); } catch(e) {}
+  try { document.execCommand('styleWithCSS', false, false); } catch(e) {}
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ---------- Paste sanitizing: keep only bold + line breaks ----------
+  function sanitizePastedHtml(html){
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const BLOCKS = ['DIV','P','LI','H1','H2','H3','H4','H5','H6','TR','BLOCKQUOTE'];
+    let out = '';
+    function boldSignal(el){
+      // Returns true (explicitly bold), false (explicitly not-bold), or null (no opinion, inherit).
+      if (!el || el.nodeType !== 1) return null;
+      const style = el.getAttribute('style') || '';
+      const m = style.match(/font-weight\s*:\s*([a-z0-9]+)/i);
+      if (m){
+        const v = m[1].toLowerCase();
+        if (v === 'bold' || v === 'bolder' || (/^\d+$/.test(v) && parseInt(v,10) >= 600)) return true;
+        if (v === 'normal' || v === 'lighter' || (/^\d+$/.test(v) && parseInt(v,10) < 600)) return false;
+      }
+      if (el.tagName === 'B' || el.tagName === 'STRONG') return true;
+      return null;
+    }
+    function walk(node, bold){
+      if (node.nodeType === 3){
+        if (node.textContent) out += bold ? ('<b>'+escapeHtml(node.textContent)+'</b>') : escapeHtml(node.textContent);
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE') return;
+      if (tag === 'BR'){ out += '\u0000'; return; }
+      const signal = boldSignal(node);
+      const nowBold = signal === null ? bold : signal;
+      const isBlock = BLOCKS.includes(tag);
+      if (isBlock && out.length && out[out.length-1] !== '\u0000') out += '\u0000';
+      Array.from(node.childNodes).forEach(c => walk(c, nowBold));
+      if (isBlock && out[out.length-1] !== '\u0000') out += '\u0000';
+    }
+    walk(doc.body, false);
+    let rawLines = out.split('\u0000');
+    while (rawLines.length && rawLines[0] === '') rawLines.shift();
+    while (rawLines.length && rawLines[rawLines.length-1] === '') rawLines.pop();
+    if (rawLines.length === 0) return '<div><br></div>';
+    return rawLines.map(l => '<div>' + (l === '' ? '<br>' : l) + '</div>').join('');
+  }
+
+  editor.addEventListener('paste', function(e){
+    e.preventDefault();
+    const html = e.clipboardData.getData('text/html');
+    let insertHtml;
+    if (html) {
+      insertHtml = sanitizePastedHtml(html);
+    } else {
+      const text = e.clipboardData.getData('text/plain');
+      insertHtml = text.split(/\r\n|\r|\n/).map(l => '<div>' + (l === '' ? '<br>' : escapeHtml(l)) + '</div>').join('');
+    }
+    document.execCommand('insertHTML', false, insertHtml);
+    render();
+  });
+
+  // ---------- Reading the editor into lines ----------
+  function splitDivIntoLines(divNode, lines){
+    const children = Array.from(divNode.childNodes);
+    if (children.length === 1 && children[0].nodeType === 1 && children[0].tagName === 'BR'){
+      lines.push([]);
+      return;
+    }
+    let current = [];
+    for (const child of children){
+      if (child.nodeType === 1 && child.tagName === 'BR'){
+        lines.push(current);
+        current = [];
+      } else {
+        current.push(child);
+      }
+    }
+    lines.push(current);
+  }
+
+  function getLines(){
+    const lines = [];
+    let current = [];
+    function flush(){ if (current.length){ lines.push(current); current = []; } }
+    const top = Array.from(editor.childNodes);
+    for (const node of top){
+      if (node.nodeType === 1 && (node.tagName === 'DIV' || node.tagName === 'P')){
+        flush();
+        splitDivIntoLines(node, lines);
+      } else if (node.nodeType === 1 && node.tagName === 'BR'){
+        flush();
+        lines.push([]);
+      } else {
+        current.push(node);
+      }
+    }
+    flush();
+    return lines;
+  }
+
+  function isBoldNode(node){
+    let el = node.nodeType === 3 ? node.parentElement : node;
+    while (el && el !== editor){
+      const style = el.getAttribute ? (el.getAttribute('style') || '') : '';
+      const m = style.match(/font-weight\s*:\s*([a-z0-9]+)/i);
+      if (m){
+        const v = m[1].toLowerCase();
+        if (v === 'bold' || v === 'bolder' || (/^\d+$/.test(v) && parseInt(v,10) >= 600)) return true;
+        if (v === 'normal' || v === 'lighter' || (/^\d+$/.test(v) && parseInt(v,10) < 600)) return false;
+      }
+      if (el.tagName === 'B' || el.tagName === 'STRONG') return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function extractLineInfo(nodesArr){
+    let fullText = '';
+    let runs = [];
+    let current = '';
+    function pushRun(){
+      const trimmed = current.replace(/\s+/g,' ').trim();
+      if (trimmed) runs.push(trimmed);
+      current = '';
+    }
+    function walk(node){
+      if (node.nodeType === 3){
+        fullText += node.textContent;
+        if (isBoldNode(node)) current += node.textContent;
+        else pushRun();
+      } else if (node.nodeType === 1){
+        if (node.tagName === 'BR'){ pushRun(); fullText += ' '; }
+        else Array.from(node.childNodes).forEach(walk);
+      }
+    }
+    nodesArr.forEach(walk);
+    pushRun();
+    fullText = fullText.replace(/\s+/g,' ').trim();
+    return { fullText, runs };
+  }
+
+  function buildCards(){
+    const lines = getLines();
+    const cards = [];
+    let current = null;
+    for (const nodesArr of lines){
+      const info = extractLineInfo(nodesArr);
+      if (info.fullText === ''){
+        if (current){ cards.push(current); current = null; }
+        continue;
+      }
+      const titleMatch = info.fullText.match(/^([^:]{1,60}):\s*(.*)$/);
+      const isValidLabel = titleMatch && /[A-Za-z]/.test(titleMatch[1]);
+      if (isValidLabel){
+        if (current) cards.push(current);
+        current = { title: titleMatch[1].trim(), body: [] };
+        const remainder = titleMatch[2].trim();
+        if (remainder){
+          const line = info.runs.length ? info.runs.join(' \u2022 ') : remainder;
+          current.body.push(line);
+        }
+      } else {
+        const line = info.runs.length ? info.runs.join(' \u2022 ') : info.fullText;
+        if (!current) current = { title: null, body: [] };
+        current.body.push(line);
+      }
+    }
+    if (current) cards.push(current);
+    return cards;
+  }
+
+  function cardPlainText(card){
+    const bodyStr = card.body.join(' \u2022 ');
+    if (card.title) return bodyStr ? (card.title + ': ' + bodyStr) : (card.title + ':');
+    return bodyStr;
+  }
+
+  function flashCopied(btn){
+    const original = btn.innerHTML;
+    btn.innerHTML = CHECK_ICON;
+    setTimeout(() => { btn.innerHTML = original; }, 1100);
+  }
+
+  function copyText(text, btn){
+    const done = () => { if (btn) flashCopied(btn); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+
+  function render(){
+    const cards = buildCards();
+    cardCount.textContent = cards.length + (cards.length === 1 ? ' card' : ' cards');
+    cardsOutput.innerHTML = '';
+    if (cards.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'Bold the phrases you want to remember — they\u2019ll show up here as cue cards.';
+      cardsOutput.appendChild(empty);
+      return;
+    }
+    cards.forEach(card => {
+      const el = document.createElement('div');
+      el.className = 'card';
+
+      if (card.title){
+        const titleEl = document.createElement('div');
+        titleEl.className = 'card-title';
+        titleEl.textContent = card.title.toUpperCase();
+        el.appendChild(titleEl);
+      }
+      card.body.forEach(line => {
+        const lineEl = document.createElement('div');
+        lineEl.className = 'card-body-line';
+        lineEl.textContent = line;
+        el.appendChild(lineEl);
+      });
+      if (card.body.length === 0){
+        const lineEl = document.createElement('div');
+        lineEl.className = 'card-body-line';
+        lineEl.style.opacity = '.5';
+        lineEl.style.fontStyle = 'italic';
+        lineEl.textContent = '\u2014';
+        el.appendChild(lineEl);
+      }
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'card-copy-btn';
+      copyBtn.innerHTML = COPY_ICON;
+      copyBtn.title = 'Copy this card';
+      copyBtn.addEventListener('click', () => copyText(cardPlainText(card), copyBtn));
+      el.appendChild(copyBtn);
+
+      cardsOutput.appendChild(el);
+    });
+  }
+
+  let renderTimer = null;
+  function scheduleRender(){
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(render, 90);
+  }
+
+  editor.addEventListener('input', scheduleRender);
+  editor.addEventListener('keyup', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b'){
+      updateBoldButtonState();
+      scheduleRender();
+    }
+  });
+
+  function updateBoldButtonState(){
+    let active = false;
+    try { active = document.queryCommandState('bold'); } catch(e) {}
+    boldBtn.classList.toggle('active', active);
+  }
+  document.addEventListener('selectionchange', () => {
+    const sel = document.getSelection();
+    if (sel && sel.anchorNode && editor.contains(sel.anchorNode)) updateBoldButtonState();
+  });
+
+  boldBtn.addEventListener('mousedown', (e) => e.preventDefault());
+  boldBtn.addEventListener('click', () => {
+    editor.focus();
+    document.execCommand('bold');
+    updateBoldButtonState();
+    scheduleRender();
+  });
+
+  document.getElementById('clearFormatBtn').addEventListener('mousedown', (e) => e.preventDefault());
+  document.getElementById('clearFormatBtn').addEventListener('click', () => {
+    editor.focus();
+    document.execCommand('removeFormat');
+    scheduleRender();
+  });
+
+  document.getElementById('eraseBtn').addEventListener('click', () => {
+    editor.innerHTML = '<div><br></div>';
+    editor.focus();
+    render();
+  });
+
+  document.getElementById('exampleBtn').addEventListener('click', () => {
+    editor.innerHTML = EXAMPLE_HTML;
+    render();
+  });
+
+  document.getElementById('copyAllBtn').addEventListener('click', function(){
+    const cards = buildCards();
+    const text = cards.map(cardPlainText).join('\n\n');
+    copyText(text, this);
+  });
+
+  // ---------- Title typewriter effect ----------
+  const TITLE_TEXT = 'Cue Card Maker';
+  const titleTextEl = document.getElementById('titleText');
+  const titleHeading = document.querySelector('header h1');
+  const caretEl = document.querySelector('header h1 .caret');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let isTyping = false;
+  let hideCaretTimer = null;
+
+  function showCaret(){
+    clearTimeout(hideCaretTimer);
+    caretEl.classList.remove('caret-hidden');
+  }
+  function scheduleCaretHide(){
+    clearTimeout(hideCaretTimer);
+    hideCaretTimer = setTimeout(() => caretEl.classList.add('caret-hidden'), 2200);
+  }
+
+  function typeTitle(){
+    if (isTyping) return;
+    showCaret();
+    if (reducedMotion){ titleTextEl.textContent = TITLE_TEXT; scheduleCaretHide(); return; }
+    isTyping = true;
+    titleTextEl.textContent = '';
+    let i = 0;
+    function step(){
+      if (i < TITLE_TEXT.length){
+        titleTextEl.textContent += TITLE_TEXT[i];
+        i++;
+        setTimeout(step, 35 + Math.random() * 55);
+      } else {
+        isTyping = false;
+        scheduleCaretHide();
+      }
+    }
+    step();
+  }
+
+  titleHeading.addEventListener('mouseenter', typeTitle);
+  typeTitle();
+
+  // Boot with the example loaded so the tool is self-explanatory.
+  editor.innerHTML = EXAMPLE_HTML;
+  render();
+})();
+</script>
+</body>
+</html>

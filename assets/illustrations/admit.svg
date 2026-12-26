@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 95" color="#9b3422">
+ <defs>
+  <filter id="worn" x="-10%" width="120%">
+   <feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3" result="noise"/>
+   <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" result="print"/>
+   <feColorMatrix in="noise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6 0 0 0 -1.85"/>
+   <feComposite in="print" operator="in"/>
+  </filter>
+ </defs>
+ <g filter="url(#worn)" fill="currentColor" text-anchor="middle" font-family="Courier New,monospace" font-weight="bold">
+  <g stroke="currentColor" fill="none">
+   <ellipse cx="80" cy="47" rx="76" ry="40" stroke-width="3.5"/>
+   <ellipse cx="80" cy="47" rx="71" ry="35.5" stroke-width="1.5"/>
+   <path d="M27 33h106M26 57h108" stroke-width="2.2"/>
+  </g>
+  <path transform="translate(60 24)" d="M0-6 1.6-2 6-2 2.5 1 4 5 0 2.6-4 5-2.5 1-6-2-1.6-2Z"/><path transform="translate(80 24)" d="M0-6 1.6-2 6-2 2.5 1 4 5 0 2.6-4 5-2.5 1-6-2-1.6-2Z"/><path transform="translate(100 24)" d="M0-6 1.6-2 6-2 2.5 1 4 5 0 2.6-4 5-2.5 1-6-2-1.6-2Z"/>
+  <text x="81" y="53" font-size="24" letter-spacing=".4">ADMIT ONE</text>
+  <text x="81" y="71" font-size="12" letter-spacing="1.2">EST. 2026</text>
+ </g>
+</svg>

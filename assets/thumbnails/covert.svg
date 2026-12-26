@@ -1,0 +1,68 @@
+<svg viewBox="0 0 600 410" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <pattern id="halftone" width="6" height="6" patternUnits="userSpaceOnUse">
+   <path d="M0 0H6V6H0" fill="#dfdfd1"/><circle r="1.45" cx="3" cy="3" fill="#33312a"/>
+  </pattern>
+  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+   <circle r="1.3" cx="2.5" cy="2.5" fill="#591a15"/>
+  </pattern>
+  <pattern id="pixels" width="86" height="86" patternUnits="userSpaceOnUse">
+   <path fill="#f0e6c1" d="M0 0h86v86H0z"/>
+   <path fill="#282d27" d="M0 0h17v17H0zM51 17h17v34H51zM17 51h34v17H17zM68 68h18v18H68z"/>
+   <path fill="#9c9884" d="M34 0h17v17H34zM17 17h17v34H17zM51 51h35v17H51zM0 68h17v18H0z"/>
+  </pattern>
+  <g id="pine" fill="#282821">
+   <path d="M0-110-13-75-8-76-23-51-14-53-29-30-17-34-36-10-5-16-4 0H4L5-17 34-11 18-32 30-29 14-54 23-50 9-76 16-74Z"/>
+  </g>
+  <g id="grove">
+   <use xlink:href="#pine" transform="translate(0 0) scale(.79)"/>
+   <use xlink:href="#pine" x="28"/>
+   <use xlink:href="#pine" transform="translate(56 0) scale(.65)"/>
+   <use xlink:href="#pine" transform="translate(70 0) scale(1.16)"/>
+   <use xlink:href="#pine" transform="translate(109 0) scale(.7)"/>
+  </g>
+  <filter id="wobble"><feTurbulence baseFrequency=".18" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+  <clipPath id="photo"><path d="M82 78h365v229H82z"/></clipPath>
+ </defs>
+ <path fill="#c74c32" d="M0 0H600V410H0z"/>
+ <path fill="url(#dots)" opacity=".64" d="M0 0H266L0 179zM0 362 600 166v244H0z"/>
+ <g filter="url(#wobble)">
+  <g transform="rotate(-10 270 200)">
+   <path d="M68 73h404v281H68z" fill="#521d18" opacity=".63"/>
+   <path d="M63 60h402v281H63z" fill="#fff1ce"/>
+   <g clip-path="url(#photo)">
+    <path d="M82 78h365v229H82z" fill="url(#halftone)"/>
+    <circle cx="163" cy="135" r="36" fill="#fff7de"/>
+    <path fill="#747264" d="m70 191 48-24 29 10 35-27 25 8 43-44 70 68 80-72 63 61v145H70z"/>
+    <path fill="#3b3b34" d="m87 260 95-80 19 2 26-32 34-16 31-35 94 110 24-11 41 47v66H80z"/>
+    <path fill="#f7f2dc" d="m185 189 42-39 34-16 31-35 78 87-57-43 14 32-30-29 4 22-13-14-59 62 40-59-23 17 4-17-41 40 8-20z"/>
+    <path fill="#8b8775" d="M75 240 180 217 225 240 337 207 455 232v84H77z"/>
+    <path fill="#e6dfc6" d="M99 254h306v62H100z"/>
+    <path stroke="#56564a" stroke-width="3" d="M201 259h79m-92 6h148m-97 6h75m-145 7h108m-69 7h84m-52 8h103m-180 5h111"/>
+    <use xlink:href="#grove" transform="translate(80 288) scale(1.2)"/>
+    <use xlink:href="#grove" transform="translate(149 277) scale(.59)"/>
+    <use xlink:href="#grove" transform="translate(326 271) scale(.86)"/>
+    <path fill="#272821" d="M73 248 225 269 188 276 244 283 161 289 201 302 326 312 78 319z"/>
+   </g>
+   <path fill="#34332c" d="M85 315h104v13H85zm112 0h48v13h-48z"/>
+   <path d="M45 83 134 21l21 33-93 56z" fill="#dfc687" opacity=".78"/>
+  </g>
+  <g transform="rotate(9 401 195)">
+   <path d="M472 278 579 372" stroke="#431f14" stroke-width="47" stroke-linecap="round"/>
+   <circle cx="397" cy="207" r="120" opacity=".45" fill="#281409"/>
+   <path d="M466 265 570 358" stroke="#22211a" stroke-width="46" stroke-linecap="round"/>
+   <path d="M488 285 575 361" stroke="#844829" stroke-width="29" stroke-linecap="round"/>
+   <path d="M501 287 575 350" stroke="#cd8350" stroke-width="6" stroke-linecap="round"/>
+   <path d="M461 259 502 296" stroke="#e7ac56" stroke-width="34"/>
+   <path d="M480 290 500 268m-13 29 22-23" stroke="#35251d" stroke-width="6"/>
+   <circle r="119" cx="392" cy="193" fill="#d49941" stroke="#2c221a" stroke-width="7"/>
+   <circle r="113" cx="392" cy="193" fill="none" stroke="#ffe7a0" stroke-width="5"/>
+   <circle r="100" cx="392" cy="193" fill="url(#pixels)" stroke="#332b20" stroke-width="7"/>
+   <path fill="#fff5de" stroke="#242723" stroke-width="6" d="M332 158H451V232H332z"/>
+   <path fill="none" stroke="#242723" stroke-width="6" d="m333 160 59 45 58-46m-119 72 43-39m78 39-44-39"/>
+   <circle cx="392" cy="201" r="14" fill="#c34024"/>
+   <path d="M311 181q3-46 59-67" stroke="#fff8db" stroke-width="13" stroke-linecap="round" fill="none"/>
+  </g>
+  <path d="m497 92 32-41m-8 62 48-17m-99-20 7-44" stroke="#ffe5a0" stroke-width="7" fill="none" stroke-linecap="round"/>
+ </g>
+</svg>

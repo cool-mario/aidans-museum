@@ -1,0 +1,60 @@
+<svg viewBox="0 0 600 410" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <filter id="torn">
+   <feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="4" result="tear"/>
+   <feDisplacementMap in="SourceGraphic" in2="tear" scale="6"/>
+  </filter>
+  <pattern id="print" width="164" height="70" patternUnits="userSpaceOnUse">
+   <g fill="#392d20" font-family="Georgia,serif" font-size="13">
+    <text x="1" y="12">the eye rests near the center</text>
+    <text x="1" y="28">of each word. In an instant</text>
+    <text x="1" y="44">the next arrives and the old</text>
+    <text x="1" y="60">has already flown away.</text>
+   </g>
+  </pattern>
+  <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+   <circle r="1.8" cx="3" cy="3" fill="#5b3925"/>
+  </pattern>
+  <path id="spark" fill="#242824" d="M0-33Q2-4 21 0 3 3 0 33-3 4-20 0-3-4 0-33"/>
+ </defs>
+ <path d="M0 0H600V410H0Z" fill="#e8b83f"/>
+ <path fill="url(#dots)" opacity=".52" d="m0 0h320L0 170zM600 245 295 410h305Z"/>
+ <g filter="url(#torn)">
+  <g transform="rotate(-12 300 205)">
+   <path d="M-50 0H675V380H-50z" opacity=".26" fill="url(#print)"/>
+   <path d="M-50 103 65 110 113 98 213 107 317 98 364 108 468 100 594 109 670 104V308L565 314 467 306 429 314 286 308 241 313 117 308 65 319-65 309Z" fill="#fbe8b1"/>
+  </g>
+  <g stroke="#27291f" fill="none" stroke-linecap="round">
+   <path d="m11 185 231-43m-300 95 215-34m-162 74 221-45m-168 66 203-45m148-98 198-47m-120 82 172-40M383 275l194-43" stroke-width="5"/>
+   <path d="m0 201 189-40M13 245l116-27m-76 37 138-25m291-69 115-25m-61 113 74-19" stroke-width="2"/>
+  </g>
+  <g text-anchor="middle" font-family="Georgia,serif" font-weight="bold">
+   <g transform="translate(138 222) rotate(-10)">
+    <path d="M-59-85 70-77 66 90-64 85Z" fill="#846028"/>
+    <path d="M-62-90 64-86 60 82-68 78Z" fill="#252825"/>
+    <text x="0" y="52" font-size="144" fill="#fff4d4">R</text>
+   </g>
+   <g transform="translate(245 204) rotate(3)">
+    <path d="M-48-85 64-78 65 93-56 91Z" fill="#77451f"/>
+    <path d="M-54-92 61-87 60 85-61 83Z" fill="#fff7de"/>
+    <text x="1" y="54" font-family="Arial,sans-serif" font-size="147" fill="#ca3822">E</text>
+   </g>
+   <g transform="translate(362 199) rotate(-6)">
+    <path d="M-62-68 68-82 63 88-63 80Z" fill="#865430"/>
+    <path d="M-66-74 64-89 58 82-67 72Z" fill="#213e51"/>
+    <text x="-2" y="49" font-size="150" fill="#fff7dc">A</text>
+   </g>
+   <g transform="translate(482 178) rotate(7)">
+    <path d="M-60-87 67-82 60 80-58 91Z" fill="#81422c"/>
+    <path d="M-64-92 59-89 56 72-63 86Z" fill="#fef4d5"/>
+    <text x="-4" y="51" font-family="Courier New,monospace" font-size="172" fill="#262824">D</text>
+   </g>
+  </g>
+  <path d="M224 47 280 49 249 96Z M212 351 265 352 240 305Z" fill="#be3822"/>
+  <use xlink:href="#spark" transform="translate(117 88)"/>
+  <use xlink:href="#spark" transform="translate(159 64) scale(.54)"/>
+  <use xlink:href="#spark" transform="translate(465 328) scale(.89)"/>
+  <use xlink:href="#spark" transform="translate(503 306) scale(.51)"/>
+  <path d="M306 329q91-34 123-27m-94 36q64-25 105-28" stroke="#b83620" stroke-width="6" stroke-linecap="round" fill="none"/>
+ </g>
+</svg>

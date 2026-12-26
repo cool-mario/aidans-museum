@@ -1,0 +1,489 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 697" width="1020" height="697">
+<foreignObject width="1020" height="697">
+<div class="screen" xmlns="http://www.w3.org/1999/xhtml">
+
+<style><![CDATA[
+  div.screen {
+    --bg: #0e0e0f;
+    --surface: #18181b;
+    --surface2: #222228;
+    --border: #2e2e38;
+    --accent: #e8c547;
+    --accent2: #f0a04b;
+    --text: #f0efe8;
+    --muted: #8a8a99;
+    --danger: #e05c5c;
+    --radius: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  div.screen {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'EB Garamond', Georgia, serif;
+    min-height: 697px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .logo {
+    font-size: 1.15rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .logo span { color: var(--muted); font-weight: 400; }
+
+  .app {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    height: calc(697px - 57px);
+  }
+
+  .reader-area {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+    gap: 20px;
+    overflow-y: auto;
+  }
+
+
+  .display-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 40px 24px;
+  }
+  .display-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(232,197,71,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .focal-guide {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(232,197,71,0.18);
+    left: 50%;
+  }
+  #currentWord {
+    position: relative;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 48px;
+    line-height: 1.2;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+  #currentWord .pivot { color: var(--accent); }
+  #currentWord.idle { color: var(--muted); font-style: italic; }
+  @keyframes wordIn {
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .word-animate { animation: wordIn 0.07s ease forwards; }
+
+
+  .progress-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .progress-area {
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .progress-track {
+    position: absolute;
+    left: 0; right: 0;
+    height: 4px;
+    background: var(--border);
+    border-radius: 3px;
+    transition: height 0.12s ease;
+  }
+  .progress-area:hover .progress-track,
+  .progress-area.dragging .progress-track {
+    height: 7px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    width: 0%;
+    pointer-events: none;
+  }
+
+  .progress-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.12s ease;
+    pointer-events: none;
+    box-shadow: 0 0 0 3px rgba(232,197,71,0.28);
+  }
+  .progress-area:hover .progress-thumb,
+  .progress-area.dragging .progress-thumb {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+
+  .progress-hover-label {
+    position: absolute;
+    top: -28px;
+    left: 0%;
+    background: rgba(14,14,15,0.94);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    color: var(--text);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: opacity 0.1s;
+    letter-spacing: 0.03em;
+  }
+  .progress-area:hover .progress-hover-label { opacity: 1; }
+
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    transition: all 0.15s ease;
+    font-weight: 600;
+  }
+  .btn-primary { background: var(--accent); color: #0e0e0f; box-shadow: 0 2px 14px rgba(232,197,71,0.22); }
+  .btn-primary:hover { background: #f0d060; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn-danger:hover { background: rgba(224,92,92,0.1); }
+
+
+  .input-section label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    padding: 16px;
+    resize: vertical;
+    min-height: 160px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+
+
+  .settings-panel {
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+    padding: 28px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .settings-title {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .setting-group { display: flex; flex-direction: column; gap: 18px; }
+  .setting-item  { display: flex; flex-direction: column; gap: 8px; }
+  .setting-item > label {
+    font-size: 0.78rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .num-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .num-btn {
+    background: none; border: none;
+    color: var(--accent); font-size: 1.1rem;
+    width: 36px; height: 36px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s;
+  }
+  .num-btn:hover { background: rgba(232,197,71,0.1); }
+  .num-display {
+    flex: 1; text-align: center;
+    font-size: 1rem; color: var(--text);
+    background: none; border: none; outline: none;
+    padding: 4px 0; width: 60px;
+  }
+  .num-display::-webkit-inner-spin-button,
+  .num-display::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .num-display[type=number] { -moz-appearance: textfield; }
+
+  .toggle-row { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+  .toggle-wrap { position: relative; flex-shrink: 0; margin-top: 2px; }
+  .toggle-wrap input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle-track {
+    display: block; width: 38px; height: 22px;
+    background: var(--border); border-radius: 11px;
+    transition: background 0.2s; cursor: pointer;
+  }
+  .toggle-wrap input:checked + .toggle-track { background: var(--accent); }
+  .toggle-knob {
+    position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    background: white; border-radius: 50%;
+    transition: transform 0.2s; pointer-events: none;
+  }
+  .toggle-wrap input:checked ~ .toggle-knob { transform: translateX(16px); }
+  .toggle-label { font-size: 0.85rem; color: var(--text); line-height: 1.4; user-select: none; }
+
+  select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 8px 12px;
+    outline: none; cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a8a99' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    transition: border-color 0.15s;
+  }
+  select:focus { border-color: var(--accent); }
+  select option { background: #18181b; }
+
+
+  .shortcut-list { display: flex; flex-direction: column; gap: 7px; }
+  .shortcut-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  .shortcut-row .keys { display: flex; gap: 4px; }
+  kbd {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.7rem;
+    color: var(--text);
+    font-family: monospace;
+  }
+
+  .hint {
+    background: rgba(232,197,71,0.07);
+    border: 1px solid rgba(232,197,71,0.18);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: auto;
+  }
+  .hint strong { color: var(--accent); }
+
+
+a.archive-link {
+  display:inline-flex; align-items:center; gap:5px; min-height:34px;
+  font:500 13px/1.2 system-ui,sans-serif; letter-spacing:0; white-space:nowrap;
+  text-decoration:none; color:inherit; padding:0 9px;
+  border:1px solid #ffffff42; border-radius:6px;
+}
+a.archive-link:hover { background:#ffffff12; border-color:currentColor }
+a.archive-link:focus-visible { outline:2px solid currentColor; outline-offset:3px }
+.archive-heading { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.archive-heading .eyebrow { margin:0 }
+.mark-row .archive-link { margin-left:auto }
+header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
+
+.screen {width:100%;height:100%;overflow:hidden;pointer-events:none} .settings-panel {scrollbar-width:none}]]></style><header class="archive-heading-bar">
+  <div class="logo">RSVP <span>Reader</span></div>
+  <a class="archive-link" aria-label="Back to archive">← Archive</a>
+  <div style="font-size:0.78rem;color:var(--muted);letter-spacing:0.05em;">Rapid Serial Visual Presentation</div>
+</header>
+
+<div class="app">
+
+  <div class="reader-area">
+
+    <div class="display-wrap">
+      <div class="focal-guide"/>
+      <span id="currentWord" class="idle">Paste your text below and press Start</span>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-area" id="progressArea">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"/>
+        </div>
+        <div class="progress-thumb" id="progressThumb"/>
+        <div class="progress-hover-label" id="hoverLabel">–</div>
+      </div>
+      <div class="status-row">
+        <span id="statusLeft">–</span>
+        <span id="statusRight">–</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="btnStart">▶ Start</button>
+      <button class="btn btn-secondary" id="btnPause" disabled="disabled">⏸ Pause</button>
+      <button class="btn btn-secondary" id="btnRestart" disabled="disabled">↺ Restart</button>
+      <button class="btn btn-danger" id="btnClear">✕ Clear</button>
+    </div>
+
+    <div class="input-section">
+      <label>Your Text</label>
+      <textarea id="textInput" placeholder="Paste or type anything here — an article, a chapter, notes — then hit Start to begin reading..."/>
+    </div>
+
+  </div>
+
+  <div class="settings-panel">
+    <div class="settings-title">⚙ Settings</div>
+
+    <div class="setting-group">
+
+      <div class="setting-item">
+        <label>Words per minute</label>
+        <div class="num-input-wrap">
+          <button class="num-btn" id="wpmDown">−</button>
+          <input class="num-display" type="number" id="wpmInput" value="250" min="60" max="1200"/>
+          <button class="num-btn" id="wpmUp">+</button>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <label>Font size (px)</label>
+        <div class="num-input-wrap">
+          <button class="num-btn" id="sizeDown">−</button>
+          <input class="num-display" type="number" id="sizeInput" value="48" min="20" max="120"/>
+          <button class="num-btn" id="sizeUp">+</button>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <label>Font</label>
+        <select id="fontSelect">
+          <option value="'EB Garamond', Georgia, serif">EB Garamond</option>
+          <option value="'Times New Roman', Times, serif">Times New Roman</option>
+          <option value="Arial, Helvetica, sans-serif">Arial</option>
+          <option value="'Nunito', sans-serif">Nunito</option>
+          <option value="Calibri, 'Gill Sans MT', sans-serif">Calibri</option>
+          <option value="'Open-Dyslexic', 'OpenDyslexic', sans-serif">OpenDyslexic</option>
+        </select>
+      </div>
+
+      <div class="setting-item">
+        <label class="toggle-row" for="pauseToggle">
+          <div class="toggle-wrap">
+            <input type="checkbox" id="pauseToggle" checked="checked"/>
+            <span class="toggle-track"/>
+            <span class="toggle-knob"/>
+          </div>
+          <span class="toggle-label">Slight pause at end of sentences and paragraphs</span>
+        </label>
+      </div>
+
+    </div>
+
+    <div class="setting-item">
+      <label>Keyboard Shortcuts</label>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>Play / Pause</span>    <span class="keys"><kbd>Space</kbd></span></div>
+        <div class="shortcut-row"><span>Restart</span>         <span class="keys"><kbd>R</kbd></span></div>
+        <div class="shortcut-row"><span>Font size</span>       <span class="keys"><kbd>+</kbd><kbd>−</kbd></span></div>
+        <div class="shortcut-row"><span>Skip sentence</span>   <span class="keys"><kbd>→</kbd></span></div>
+        <div class="shortcut-row"><span>Back sentence</span>   <span class="keys"><kbd>←</kbd></span></div>
+        <div class="shortcut-row"><span>WPM speed</span>       <span class="keys"><kbd>&lt;</kbd><kbd>&gt;</kbd></span></div>
+        <div class="shortcut-row"><span>Prev/next word</span>  <span class="keys"><kbd>,</kbd><kbd>.</kbd></span></div>
+      </div>
+    </div>
+
+    <div class="hint">
+      <strong>Tip:</strong> Start at 200–300 WPM and gradually increase. Drag the progress bar to rewind if you miss something.
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+</foreignObject>
+</svg>

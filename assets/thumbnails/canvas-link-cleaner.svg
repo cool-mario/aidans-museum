@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+   <circle fill="#1d463a" r="1.7" cx="3" cy="3"/>
+  </pattern>
+  <pattern id="trim" width="40" height="18" patternUnits="userSpaceOnUse">
+   <path fill="#f8c359" d="M0 0h15v18H0zm20 0h5v18h-5zm11 0h5v18h-5z"/>
+  </pattern>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".14" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
+  <g id="spark" fill="#ffce54" stroke="#2b463d" stroke-width="4"><path d="M0-39Q4-3 28 0 3 3 0 39-5 3-29 0-3-3 0-39Z"/></g>
+  <g id="chain" fill="none" stroke-linecap="round" stroke-width="13">
+   <path d="M37 23h-9a21 21 0 0 1 0-42h23q19 0 20 17m-21 8h43m-20 7q4 15 21 15h23a21 21 0 0 0 0-42h-9" transform="rotate(-15)"/>
+  </g>
+ </defs>
+ <path fill="#76ad94" d="M0 0h600v410H0Z"/>
+ <path fill="url(#dots)" d="M0 410V94L318 410ZM600 0H338L600 290Z" opacity=".65"/>
+ <g filter="url(#ink)">
+  <g transform="rotate(-9 280 210)">
+   <path fill="#234d42" d="M109 49h322l36 55v277H109z"/>
+   <path fill="#fff2ca" stroke="#393425" stroke-width="5" d="M93 34h318l43 53v278H93z"/>
+   <path d="M410 35v55l44-2" fill="#d7b362" stroke="#393425" stroke-width="5"/>
+   <path fill="#274b3d" d="M112 52h273v33H112z"/>
+   <path fill="url(#trim)" d="M120 59h257v19H120z"/>
+   <path stroke="#be583c" stroke-width="3" d="M151 98v248"/>
+   <g stroke="#b3a889" stroke-width="2"><path d="M109 153h321m-321 61h321m-321 62h321m-321 61h321"/></g>
+   <g fill="#393425"><circle cx="129" cy="128" r="7"/><circle cx="129" cy="189" r="7"/><circle cx="129" cy="251" r="7"/><circle cx="129" cy="312" r="7"/></g>
+   <path d="M180 130h160m-160 59h104m-104 62h157m-157 62h122" stroke="#265f69" stroke-width="13"/>
+   <path d="M180 144h161m-161 58h104m-104 62h147m-147 62h120" stroke="#265f69" stroke-width="3"/>
+   <path stroke="#917e61" stroke-width="8" d="M354 131h68m-115 59h112m-98 122h99" stroke-dasharray="14 4 8 5"/>
+   <path stroke="#c44b29" stroke-width="7" d="m346 136 80-12m-122 72 120-14m-110 136 89-11"/>
+  </g>
+  <g transform="translate(336 268) rotate(-36)">
+   <rect x="-6" y="-48" width="274" height="105" rx="14" fill="#362e21"/>
+   <rect x="-6" y="-58" width="274" height="103" rx="14" fill="#eb7d67" stroke="#362e21" stroke-width="6"/>
+   <path fill="#294c41" d="M70-58h142V45H70z"/>
+   <use xlink:href="#chain" transform="translate(95 3) scale(.67)" stroke="#ffe5a2"/>
+   <path d="M10-44h40m176 0h24" stroke="#ffb796" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <path d="M349 316l-22 10m35 13-9 16m39-23 9 6" stroke-width="10" stroke="#e57562" stroke-linecap="round"/>
+  <use xlink:href="#spark" x="74" y="86"/><use xlink:href="#spark" transform="translate(531 309) scale(1.35)"/><use xlink:href="#spark" transform="translate(487 354) scale(.62)"/>
+ </g>
+</svg>

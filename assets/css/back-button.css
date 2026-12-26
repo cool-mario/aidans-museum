@@ -1,0 +1,28 @@
+a.archive-link {
+  display:inline-flex; align-items:center; gap:5px; min-height:34px;
+  font:500 13px/1.2 system-ui,sans-serif; letter-spacing:0; white-space:nowrap;
+  text-decoration:none; color:inherit; padding:0 9px;
+  border:1px solid #ffffff42; border-radius:6px;
+}
+a.archive-link:hover { background:#ffffff12; border-color:currentColor }
+a.archive-link:focus-visible { outline:2px solid currentColor; outline-offset:3px }
+.archive-heading { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.archive-heading .eyebrow { margin:0 }
+.mark-row .archive-link { margin-left:auto }
+header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
+@media(max-width:700px){
+  header.archive-heading-bar { padding-inline:15px }
+  header .archive-link + div { display:none }
+  .mark-row { flex-wrap:wrap }
+  .mark-row .wordmark { flex:1; min-width:100px; letter-spacing:.1em }
+}
+
+.hero-inner .archive-heading { margin-bottom:18px }
+.header-inner a.archive-link { margin-left:auto; color:var(--parchment) }
+.desk > header { position:relative }
+.desk > header .archive-link { position:absolute; top:0; left:0 }
+@media (max-width:620px) {
+  .header-inner:has(.archive-link) { gap:12px; padding-inline:16px; flex-wrap:wrap }
+  .header-inner .header-text { flex:1 1 180px }
+  .desk > header .archive-link { position:static; display:flex; width:fit-content; margin-bottom:12px }
+}

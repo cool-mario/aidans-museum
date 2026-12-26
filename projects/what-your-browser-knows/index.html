@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Your Browser Knows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f14;
+    --bg-panel:#10161d;
+    --border:#1f2b35;
+    --grid-line:rgba(94,234,212,0.045);
+    --text:#e7edf2;
+    --text-dim:#8a99a8;
+    --text-faint:#4d5b68;
+    --teal:#5eead4;
+    --amber:#fbbf24;
+    --magenta:#f472b6;
+    --red:#fb7185;
+    --mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --display:'Space Grotesk', var(--sans);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:34px 34px;
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--teal);color:#04201c;}
+  a{color:var(--teal);}
+  button{font:inherit;}
+
+  .hero{padding:56px 0 28px;border-bottom:1px solid var(--border);}
+  .hero-inner, .channel-inner, .outro-inner{width:min(1100px,92%);margin:0 auto;}
+  .eyebrow{
+    font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--amber);margin:0 0 18px;
+  }
+  h1{
+    font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,4vw,3rem);
+    line-height:1.08;margin:0 0 16px;letter-spacing:-0.01em;max-width:16ch;
+  }
+  .subhead{color:var(--text-dim);max-width:62ch;font-size:1rem;margin:0 0 32px;}
+
+  .vitals{display:flex;flex-wrap:wrap;gap:28px;margin-bottom:24px;}
+  .vital{display:flex;flex-direction:column;gap:4px;min-width:110px;}
+  .vital-label{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);}
+  .vital-value{font-family:var(--mono);font-size:1.15rem;font-weight:500;color:var(--teal);}
+
+  .wave-wrap{
+    background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;
+    height:110px;overflow:hidden;position:relative;
+  }
+  .wave-wrap::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(94,234,212,.08) 1px, transparent 1px);
+    background-size:100% 20px;pointer-events:none;
+  }
+  #wave{width:100%;height:100%;display:block;}
+
+  main{width:min(1100px,92%);margin:0 auto;}
+  .channel{padding:44px 0;border-bottom:1px solid var(--border);}
+  .channel-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:22px;}
+  .ch-num{
+    font-family:var(--mono);color:var(--amber);font-size:.85rem;letter-spacing:.06em;
+    padding-top:4px;min-width:52px;
+  }
+  .channel-head h2{font-family:var(--display);font-size:1.35rem;margin:0 0 4px;font-weight:600;}
+  .ch-desc{color:var(--text-dim);font-size:.9rem;margin:0;max-width:64ch;}
+
+  .readings-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;
+  }
+  .reading{
+    background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;
+    padding:14px 16px;position:relative;
+  }
+  .reading::before{
+    content:"";position:absolute;top:-1px;left:14px;width:18px;height:3px;
+    background:var(--teal);border-radius:0 0 3px 3px;opacity:.55;
+  }
+  .reading.locked{border-style:dashed;border-color:rgba(251,191,36,.5);}
+  .reading.locked::before{background:var(--amber);}
+  .reading-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+  .reading-label{
+    font-family:var(--mono);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--text-dim);
+  }
+  .reading-value{
+    font-family:var(--mono);font-size:.92rem;color:var(--text);word-break:break-word;
+    min-height:1.3em;
+  }
+  .live-dot{
+    width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red);
+    animation:pulse 1.6s ease-in-out infinite;flex-shrink:0;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+  @media (prefers-reduced-motion:reduce){.live-dot{animation:none;opacity:.85;}}
+
+  .note-tag{
+    background:rgba(244,114,182,.12);color:var(--magenta);border:1px solid rgba(244,114,182,.4);
+    font-size:.6rem;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em;
+    white-space:nowrap;
+  }
+  .lock-tag{font-size:.85rem;flex-shrink:0;}
+  .hint{font-size:.78rem;color:var(--text-faint);margin:2px 0 12px;line-height:1.4;}
+  .reveal-btn{
+    background:transparent;border:1px solid var(--amber);color:var(--amber);
+    font-family:var(--mono);text-transform:uppercase;font-size:.72rem;letter-spacing:.05em;
+    padding:7px 16px;border-radius:6px;cursor:pointer;transition:background .15s, color .15s;
+  }
+  .reveal-btn:hover:not(:disabled){background:var(--amber);color:#1a1206;}
+  .reveal-btn:disabled{opacity:.6;cursor:progress;}
+  .reveal-btn:focus-visible, button:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  .reading .reading-value{margin-top:10px;}
+
+  .outro{padding:52px 0 70px;}
+  .outro h2{font-family:var(--display);font-size:1.3rem;margin:0 0 16px;}
+  .outro ul{padding-left:1.1em;margin:0 0 24px;color:var(--text-dim);font-size:.92rem;display:flex;flex-direction:column;gap:10px;}
+  .outro ul strong{color:var(--text);}
+  .fine-print{font-family:var(--mono);font-size:.78rem;color:var(--text-faint);}
+
+  @media (max-width:640px){
+    .vitals{gap:18px;}
+    .channel-head{flex-direction:column;gap:4px;}
+    .ch-num{padding-top:0;}
+  }
+</style>
+<link rel="stylesheet" href="../../assets/css/back-button.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="archive-heading"><p class="eyebrow">Session log — started <span id="session-start">…</span></p><a class="archive-link" href="../../index.html" aria-label="Back to archive">← Archive</a></div>
+    <h1>Your browser has been talking this whole time.</h1>
+    <p class="subhead">Every reading below is something a website can learn about your device without asking — unless it's marked 🔒. Nothing here leaves your browser, except the two lookups in the last section that are explicitly labeled otherwise.</p>
+    <div class="vitals" id="vitals"></div>
+    <div class="wave-wrap"><canvas id="wave"></canvas></div>
+  </div>
+</header>
+
+<main id="channels"></main>
+
+<footer class="outro">
+  <div class="outro-inner">
+    <h2>Reduce your signal</h2>
+    <ul>
+      <li><strong>Browser choice matters most.</strong> Firefox (strict tracking protection) and Safari block or randomize several of the readings above by default; most Chromium-based browsers don't.</li>
+      <li><strong>Deny by default.</strong> Only grant location, camera, microphone, or motion access to sites that clearly need it — permissions rarely get reviewed once granted.</li>
+      <li><strong>A VPN hides your IP, not your fingerprint.</strong> The canvas, WebGL, and font readings above don't depend on your IP address at all.</li>
+      <li><strong>Extensions can help.</strong> Canvas/WebGL randomizers and script blockers make several of these readings noisy or blank on purpose.</li>
+    </ul>
+    <p class="fine-print">Built as a live demo. Every reading above was computed locally, in this tab, in your own browser.</p>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ---------- small helpers ---------- */
+
+function safe(fn, fallback){
+  try{
+    const v = fn();
+    return (v===undefined || v===null || v==='') ? fallback : v;
+  }catch(e){ return fallback; }
+}
+
+function makeVital(label){
+  const div=document.createElement('div'); div.className='vital';
+  const l=document.createElement('span'); l.className='vital-label'; l.textContent=label;
+  const v=document.createElement('span'); v.className='vital-value'; v.textContent='…';
+  div.appendChild(l); div.appendChild(v);
+  div.valueEl=v;
+  return div;
+}
+
+function makeReading({label, value, live, note}){
+  const div=document.createElement('div'); div.className='reading';
+  const top=document.createElement('div'); top.className='reading-top';
+  const lab=document.createElement('span'); lab.className='reading-label'; lab.textContent=label;
+  top.appendChild(lab);
+  if (live){
+    const dot=document.createElement('span'); dot.className='live-dot'; dot.title='updates live';
+    top.appendChild(dot);
+  }
+  if (note){
+    const tag=document.createElement('span'); tag.className='note-tag'; tag.textContent='notable';
+    top.appendChild(tag);
+  }
+  div.appendChild(top);
+  const val=document.createElement('div'); val.className='reading-value'; val.textContent=value;
+  div.appendChild(val);
+  div.valueEl=val;
+  return div;
+}
+
+function makeLockedReading({label, hint, onReveal}){
+  const div=document.createElement('div'); div.className='reading locked';
+  const top=document.createElement('div'); top.className='reading-top';
+  const lab=document.createElement('span'); lab.className='reading-label'; lab.textContent=label;
+  const tag=document.createElement('span'); tag.className='lock-tag'; tag.textContent='🔒';
+  top.appendChild(lab); top.appendChild(tag);
+  div.appendChild(top);
+  const hintEl=document.createElement('p'); hintEl.className='hint'; hintEl.textContent=hint;
+  div.appendChild(hintEl);
+  const btn=document.createElement('button'); btn.className='reveal-btn'; btn.type='button'; btn.textContent='Reveal';
+  div.appendChild(btn);
+  const out=document.createElement('div'); out.className='reading-value'; out.textContent='';
+  div.appendChild(out);
+  btn.addEventListener('click', ()=>onReveal(btn, out));
+  return div;
+}
+
+function makeChannel({num, title, desc, items, extraClass}){
+  const section=document.createElement('section');
+  section.className='channel' + (extraClass ? ' '+extraClass : '');
+  const head=document.createElement('div'); head.className='channel-head';
+  const numEl=document.createElement('span'); numEl.className='ch-num'; numEl.textContent='CH.'+num;
+  head.appendChild(numEl);
+  const headText=document.createElement('div');
+  const h2=document.createElement('h2'); h2.textContent=title;
+  const p=document.createElement('p'); p.className='ch-desc'; p.textContent=desc;
+  headText.appendChild(h2); headText.appendChild(p);
+  head.appendChild(headText);
+  section.appendChild(head);
+  const grid=document.createElement('div'); grid.className='readings-grid';
+  items.forEach(it=>grid.appendChild(it));
+  section.appendChild(grid);
+  section.gridEl=grid;
+  return section;
+}
+
+/* ---------- fingerprint helpers ---------- */
+
+function getWebGLInfo(){
+  try{
+    const c=document.createElement('canvas');
+    const gl=c.getContext('webgl') || c.getContext('experimental-webgl');
+    if(!gl) return null;
+    const dbg=gl.getExtension('WEBGL_debug_renderer_info');
+    return {
+      vendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+      renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+      shadingLangVersion: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+      maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE)
+    };
+  }catch(e){ return null; }
+}
+
+function simpleHash(str){
+  let h1=0xdeadbeef, h2=0x41c6ce57;
+  for(let i=0;i<str.length;i++){
+    const ch=str.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761);
+    h2=Math.imul(h2^ch,1597334677);
+  }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(16);
+}
+
+function canvasFingerprint(){
+  const c=document.createElement('canvas'); c.width=280; c.height=60;
+  const ctx=c.getContext('2d');
+  ctx.textBaseline='top';
+  ctx.font="16px 'IBM Plex Mono', monospace";
+  ctx.fillStyle='#f60';
+  ctx.fillRect(0,0,280,60);
+  ctx.fillStyle='#069';
+  ctx.fillText('fingerprint test Ω≈ç 09182',4,4);
+  ctx.fillStyle='rgba(255,0,150,0.6)';
+  ctx.fillText('fingerprint test Ω≈ç 09182',6,18);
+  return simpleHash(c.toDataURL());
+}
+
+const FONT_CANDIDATES=['Arial','Helvetica','Times New Roman','Courier New','Verdana','Georgia',
+  'Comic Sans MS','Impact','Segoe UI','Calibri','Cambria','Consolas','Trebuchet MS','Tahoma',
+  'Menlo','Monaco','Roboto','Noto Sans','Ubuntu','Helvetica Neue'];
+
+function detectFonts(candidates){
+  const baseFonts=['monospace','sans-serif','serif'];
+  const testString='mmmmmmmmmmlli';
+  const span=document.createElement('span');
+  span.style.position='absolute'; span.style.left='-9999px'; span.style.top='-9999px';
+  span.style.fontSize='72px'; span.style.visibility='hidden';
+  span.textContent=testString;
+  document.body.appendChild(span);
+  const baseSizes={};
+  baseFonts.forEach(bf=>{ span.style.fontFamily=bf; baseSizes[bf]=span.offsetWidth; });
+  const detected=[];
+  candidates.forEach(font=>{
+    const isDetected=baseFonts.some(bf=>{
+      span.style.fontFamily="'"+font+"', "+bf;
+      return span.offsetWidth!==baseSizes[bf];
+    });
+    if(isDetected) detected.push(font);
+  });
+  document.body.removeChild(span);
+  return detected;
+}
+
+function audioFingerprint(){
+  return new Promise(resolve=>{
+    try{
+      const Ctx=window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const ctx=new Ctx(1,5000,44100);
+      const osc=ctx.createOscillator();
+      osc.type='triangle'; osc.frequency.value=10000;
+      const compressor=ctx.createDynamicsCompressor();
+      osc.connect(compressor); compressor.connect(ctx.destination);
+      osc.start(0);
+      let resolved=false;
+      ctx.oncomplete=(e)=>{
+        if(resolved) return; resolved=true;
+        const buf=e.renderedBuffer.getChannelData(0);
+        let sum=0;
+        for(let i=4500;i<5000;i++){ sum+=Math.abs(buf[i]); }
+        resolve(sum.toFixed(7));
+      };
+      ctx.startRendering();
+      setTimeout(()=>{ if(!resolved){ resolved=true; resolve(null); } },2500);
+    }catch(e){ resolve(null); }
+  });
+}
+
+function detectLocalIPs(callback){
+  let done=false;
+  function finish(ips){ if(done) return; done=true; callback(ips); }
+  try{
+    const pc=new RTCPeerConnection({iceServers:[]});
+    const ips=new Set();
+    pc.createDataChannel('probe');
+    pc.onicecandidate=(e)=>{
+      if(!e.candidate){ try{pc.close();}catch(err){} finish(Array.from(ips)); return; }
+      const parts=e.candidate.candidate.split(' ');
+      if(parts[4]) ips.add(parts[4]);
+    };
+    pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>finish([]));
+    setTimeout(()=>{ try{pc.close();}catch(err){} finish(Array.from(ips)); },3000);
+  }catch(e){ finish([]); }
+}
+
+/* ---------- hero vitals ---------- */
+
+let vOnline, vFocus, vClock, vRate, vBattery;
+
+function setupHeroVitals(){
+  vOnline=makeVital('STATUS');
+  vFocus=makeVital('TAB');
+  vClock=makeVital('LOCAL CLOCK');
+  vRate=makeVital('SIGNAL');
+  vBattery=makeVital('POWER');
+  const wrap=document.getElementById('vitals');
+  [vOnline,vFocus,vClock,vRate,vBattery].forEach(v=>wrap.appendChild(v));
+
+  function updOnline(){ vOnline.valueEl.textContent = navigator.onLine ? 'Online' : 'Offline'; }
+  updOnline();
+  window.addEventListener('online', updOnline);
+  window.addEventListener('offline', updOnline);
+
+  function updFocus(){
+    if (document.hidden) vFocus.valueEl.textContent='Hidden';
+    else if (document.hasFocus()) vFocus.valueEl.textContent='Focused';
+    else vFocus.valueEl.textContent='Background';
+  }
+  updFocus();
+  document.addEventListener('visibilitychange', updFocus);
+  window.addEventListener('focus', updFocus);
+  window.addEventListener('blur', updFocus);
+
+  function tickClock(){ vClock.valueEl.textContent=new Date().toLocaleTimeString(); }
+  tickClock();
+  setInterval(tickClock,1000);
+
+  vRate.valueEl.textContent='0 /min';
+  vBattery.valueEl.textContent='…';
+}
+
+let activityTimes=[], lastPush=0;
+function pushActivity(){
+  const now=Date.now();
+  if (now-lastPush>150){ activityTimes.push(now); lastPush=now; }
+}
+function setupInteractionRate(){
+  document.addEventListener('mousemove', pushActivity);
+  document.addEventListener('click', pushActivity);
+  document.addEventListener('keydown', pushActivity);
+  document.addEventListener('scroll', pushActivity, {passive:true});
+  setInterval(()=>{
+    const now=Date.now();
+    activityTimes=activityTimes.filter(t=>now-t<10000);
+    vRate.valueEl.textContent=(activityTimes.length*6)+' /min';
+  },1000);
+}
+
+/* ---------- channel builders ---------- */
+
+function buildDeviceChannel(){
+  const gl=getWebGLInfo();
+  const items=[
+    makeReading({label:'Platform reported', value: safe(()=>navigator.platform,'Not reported')}),
+    makeReading({label:'Vendor', value: safe(()=>navigator.vendor,'Not reported')}),
+    makeReading({label:'Logical CPU cores', value: safe(()=>navigator.hardwareConcurrency+' threads','Not reported')}),
+    makeReading({label:'Approx. device memory', value: safe(()=>navigator.deviceMemory ? navigator.deviceMemory+' GB (rounded down)' : undefined,'Not exposed by this browser')}),
+    makeReading({label:'Max touch points', value: safe(()=>String(navigator.maxTouchPoints),'0')}),
+    makeReading({label:'Graphics processor (GPU)', value: gl ? gl.renderer : 'Not available', note:true}),
+    makeReading({label:'Graphics vendor', value: gl ? gl.vendor : 'Not available'}),
+  ];
+  const chEl=makeChannel({num:'01', title:'Device & Hardware', desc:'What kind of machine is behind the screen.', items});
+  document.getElementById('channels').appendChild(chEl);
+}
+
+function buildDisplayChannel(){
+  const rViewport=makeReading({label:'Viewport size', value: window.innerWidth+' × '+window.innerHeight, live:true});
+  const items=[
+    makeReading({label:'Screen resolution', value: screen.width+' × '+screen.height+' px'}),
+    makeReading({label:'Usable screen space', value: screen.availWidth+' × '+screen.availHeight+' px'}),
+    rViewport,
+    makeReading({label:'Color depth', value: screen.colorDepth+'-bit'}),
+    makeReading({label:'Pixel ratio (HiDPI factor)', value: window.devicePixelRatio+'×'}),
+    makeReading({label:'Screen orientation', value: safe(()=>screen.orientation.type,'Not reported')}),
+    makeReading({label:'Color scheme preference', value: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'Dark' : 'Light'}),
+    makeReading({label:'Reduced motion preference', value: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Requested' : 'Standard'}),
+    makeReading({label:'Pointer precision', value: window.matchMedia('(pointer: fine)').matches ? 'Fine (mouse/trackpad)' : 'Coarse (touch)'}),
+    makeReading({label:'Hover capability', value: window.matchMedia('(hover: hover)').matches ? 'Can hover' : 'No hover (touch-first)'}),
+  ];
+  const chEl=makeChannel({num:'02', title:'Display & Screen', desc:'The exact canvas your browser is painting on.', items});
+  document.getElementById('channels').appendChild(chEl);
+  window.addEventListener('resize', ()=>{ rViewport.valueEl.textContent=window.innerWidth+' × '+window.innerHeight; });
+}
+
+function buildBrowserChannel(){
+  const dnt = navigator.doNotTrack || window.doNotTrack;
+  const items=[
+    makeReading({label:'Full user-agent string', value: navigator.userAgent}),
+    makeReading({label:'Primary language', value: navigator.language}),
+    makeReading({label:'All accepted languages', value: (navigator.languages||[]).join(', ')}),
+    makeReading({label:'Cookies enabled', value: navigator.cookieEnabled ? 'Yes' : 'No'}),
+    makeReading({label:'"Do Not Track" signal', value: dnt==='1' ? 'Requested' : (dnt==='0' ? 'Explicitly off' : 'Not sent')}),
+    makeReading({label:'Global Privacy Control', value: navigator.globalPrivacyControl!==undefined ? (navigator.globalPrivacyControl?'Enabled':'Disabled') : 'Not signaled'}),
+    makeReading({label:'Built-in PDF viewer', value: navigator.pdfViewerEnabled!==undefined ? (navigator.pdfViewerEnabled?'Yes':'No') : 'Not reported'}),
+    makeReading({label:'Automated / scripted browser flag', value: navigator.webdriver ? 'Yes — automation detected' : 'No', note: !!navigator.webdriver}),
+  ];
+  const chEl=makeChannel({num:'03', title:'Browser & Software', desc:'The software layer identifying itself on every request.', items});
+  document.getElementById('channels').appendChild(chEl);
+
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){
+    const r=makeReading({label:'Detailed platform (Client Hints)', value:'Requesting…'});
+    chEl.gridEl.appendChild(r);
+    navigator.userAgentData.getHighEntropyValues(['platformVersion','architecture','bitness','model','fullVersionList']).then(ua=>{
+      const brands=(ua.fullVersionList||[]).map(b=>b.brand+' '+b.version).join(', ');
+      const txt=[ua.platform, ua.platformVersion?('v'+ua.platformVersion):'', ua.architecture, ua.bitness?ua.bitness+'-bit':'', ua.model||'', brands].filter(Boolean).join(' · ');
+      r.valueEl.textContent = txt || 'No extra detail returned';
+    }).catch(()=>{ r.valueEl.textContent='Blocked by browser'; });
+  } else {
+    chEl.gridEl.appendChild(makeReading({label:'Detailed platform (Client Hints)', value:'Not supported (Chromium-only API)'}));
+  }
+}
+
+function buildNetworkChannel(){
+  const rOnline=makeReading({label:'Connection status', value: navigator.onLine ? 'Online' : 'Offline', live:true});
+  const conn=navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const items=[
+    rOnline,
+    makeReading({label:'Effective connection type', value: conn ? conn.effectiveType : 'Not reported'}),
+    makeReading({label:'Estimated downlink speed', value: conn && conn.downlink!=null ? conn.downlink+' Mb/s (rough estimate)' : 'Not reported'}),
+    makeReading({label:'Estimated round-trip time', value: conn && conn.rtt!=null ? conn.rtt+' ms' : 'Not reported'}),
+    makeReading({label:'Data saver mode', value: conn ? (conn.saveData?'On':'Off') : 'Not reported'}),
+    makeReading({label:'Pages visited this tab session', value: String(history.length)}),
+    makeReading({label:'Referring page', value: document.referrer || 'None — direct visit'}),
+    makeReading({label:'Navigation type', value: safe(()=>performance.getEntriesByType('navigation')[0].type,'Not reported')}),
+  ];
+  const chEl=makeChannel({num:'04', title:'Network', desc:'What your connection reveals before a single byte of content loads.', items});
+  document.getElementById('channels').appendChild(chEl);
+  window.addEventListener('online', ()=>rOnline.valueEl.textContent='Online');
+  window.addEventListener('offline', ()=>rOnline.valueEl.textContent='Offline');
+}
+
+function buildTimeChannel(){
+  const items=[
+    makeReading({label:'Time zone', value: Intl.DateTimeFormat().resolvedOptions().timeZone}),
+    makeReading({label:'UTC offset', value: (-(new Date().getTimezoneOffset()/60))+' hours'}),
+    makeReading({label:'Locale date format', value: new Date().toLocaleDateString()}),
+    makeReading({label:'Locale number format', value: (1234567.89).toLocaleString()}),
+    makeReading({label:'Calendar system', value: safe(()=>Intl.DateTimeFormat().resolvedOptions().calendar,'gregory')}),
+  ];
+  const chEl=makeChannel({num:'05', title:'Time & Locale', desc:'Where and how your clock is set — a strong hint at where you actually are.', items});
+  document.getElementById('channels').appendChild(chEl);
+}
+
+function buildPowerChannel(){
+  const rLevel=makeReading({label:'Battery level', value:'…', live:true});
+  const rCharging=makeReading({label:'Charging state', value:'…', live:true});
+  const rTimeLeft=makeReading({label:'Time to full / empty', value:'…', live:true});
+  const items=[rLevel, rCharging, rTimeLeft];
+  const chEl=makeChannel({num:'06', title:'Power', desc:'Whether your device tells the page how much runway it has left.', items});
+  document.getElementById('channels').appendChild(chEl);
+
+  if (navigator.getBattery){
+    navigator.getBattery().then(batt=>{
+      function upd(){
+        const pct=Math.round(batt.level*100);
+        rLevel.valueEl.textContent=pct+'%';
+        rCharging.valueEl.textContent=batt.charging ? 'Plugged in / charging' : 'Running on battery';
+        vBattery.valueEl.textContent=pct+'%'+(batt.charging?' ⚡':'');
+        const secs=batt.charging ? batt.chargingTime : batt.dischargingTime;
+        rTimeLeft.valueEl.textContent=(secs===Infinity||secs==null) ? 'Unknown' : Math.round(secs/60)+' min';
+      }
+      upd();
+      batt.addEventListener('levelchange', upd);
+      batt.addEventListener('chargingchange', upd);
+      batt.addEventListener('chargingtimechange', upd);
+      batt.addEventListener('dischargingtimechange', upd);
+    }).catch(()=>{
+      rLevel.valueEl.textContent='Not exposed';
+      rCharging.valueEl.textContent='Not exposed';
+      rTimeLeft.valueEl.textContent='Not exposed';
+      vBattery.valueEl.textContent='Not exposed';
+    });
+  } else {
+    rLevel.valueEl.textContent='Removed from this browser (privacy hardening)';
+    rCharging.valueEl.textContent='Not available';
+    rTimeLeft.valueEl.textContent='Not available';
+    vBattery.valueEl.textContent='Not exposed';
+  }
+}
+
+function buildActivityChannel(){
+  const rFocus=makeReading({label:'Tab / window state', value:'…', live:true});
+  const rMouse=makeReading({label:'Mouse position (viewport)', value:'move your mouse', live:true});
+  const rScroll=makeReading({label:'Scroll progress', value:'0%', live:true});
+  const rTime=makeReading({label:'Time on this page', value:'0:00', live:true});
+  const rClicks=makeReading({label:'Clicks this session', value:'0', live:true});
+  const rKeys=makeReading({label:'Key presses (count only — never the keys)', value:'0', live:true});
+  const rIdle=makeReading({label:'Idle time', value:'0s', live:true});
+
+  const items=[rFocus, rMouse, rScroll, rTime, rClicks, rIdle, rKeys];
+  const chEl=makeChannel({num:'07', title:'Page Activity — live', desc:"This one updates while you sit here. Nothing about what you type is recorded — only that you did.", items});
+  document.getElementById('channels').appendChild(chEl);
+
+  function updateFocusText(){
+    if (document.hidden) rFocus.valueEl.textContent='Hidden / minimized';
+    else if (document.hasFocus()) rFocus.valueEl.textContent='Focused — this is the active tab';
+    else rFocus.valueEl.textContent='Visible but not focused';
+  }
+  updateFocusText();
+  document.addEventListener('visibilitychange', updateFocusText);
+  window.addEventListener('focus', updateFocusText);
+  window.addEventListener('blur', updateFocusText);
+
+  document.addEventListener('mousemove', (e)=>{ rMouse.valueEl.textContent=e.clientX+', '+e.clientY; });
+
+  window.addEventListener('scroll', ()=>{
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    const pct=max>0 ? Math.min(100,Math.round((window.scrollY/max)*100)) : 0;
+    rScroll.valueEl.textContent=pct+'%';
+  }, {passive:true});
+
+  const start=Date.now();
+  let clicks=0, keys=0, lastActivity=Date.now();
+  setInterval(()=>{
+    const secs=Math.floor((Date.now()-start)/1000);
+    const m=Math.floor(secs/60), s=secs%60;
+    rTime.valueEl.textContent=m+':'+String(s).padStart(2,'0');
+    const idleSecs=Math.floor((Date.now()-lastActivity)/1000);
+    rIdle.valueEl.textContent=idleSecs+'s'+(idleSecs>15?' — idle':'');
+  },1000);
+
+  document.addEventListener('click', ()=>{ clicks++; rClicks.valueEl.textContent=String(clicks); lastActivity=Date.now(); });
+  document.addEventListener('keydown', ()=>{ keys++; rKeys.valueEl.textContent=String(keys); lastActivity=Date.now(); });
+  document.addEventListener('mousemove', ()=>{ lastActivity=Date.now(); });
+  window.addEventListener('scroll', ()=>{ lastActivity=Date.now(); }, {passive:true});
+}
+
+function buildInputChannel(){
+  const rGamepad=makeReading({label:'Gamepad', value:'None detected — press a button on a connected controller', live:true});
+  const items=[
+    makeReading({label:'Touchscreen detected', value: (('ontouchstart' in window)||navigator.maxTouchPoints>0) ? 'Yes' : 'No'}),
+    rGamepad,
+    makeReading({label:'Vibration API', value: navigator.vibrate ? 'Available' : 'Not available'}),
+    makeReading({label:'Web Share API', value: navigator.share ? 'Available' : 'Not available'}),
+    makeReading({label:'Bluetooth API', value: navigator.bluetooth ? 'Available' : 'Not available'}),
+    makeReading({label:'USB API', value: navigator.usb ? 'Available' : 'Not available'}),
+    makeReading({label:'NFC API', value: ('NDEFReader' in window) ? 'Available' : 'Not available'}),
+    makeReading({label:'Ambient light sensor class', value: ('AmbientLightSensor' in window) ? 'Available' : 'Not available'}),
+  ];
+  const chEl=makeChannel({num:'08', title:'Input & Sensor APIs', desc:'Hardware interfaces the page can ask about — most need no permission just to detect.', items});
+  document.getElementById('channels').appendChild(chEl);
+  window.addEventListener('gamepadconnected', (e)=>{ rGamepad.valueEl.textContent=e.gamepad.id; });
+  window.addEventListener('gamepaddisconnected', ()=>{ rGamepad.valueEl.textContent='Disconnected'; });
+}
+
+function buildStorageChannel(){
+  let ls='Blocked', ss='Blocked';
+  try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); ls='Available'; }catch(e){}
+  try{ sessionStorage.setItem('__t','1'); sessionStorage.removeItem('__t'); ss='Available'; }catch(e){}
+
+  const rQuota=makeReading({label:'Storage quota estimate', value:'Measuring…'});
+  const permNames=[['geolocation','Location'],['notifications','Notifications'],['camera','Camera'],['microphone','Microphone'],['clipboard-read','Clipboard read']];
+  const permReadings=permNames.map(([,label])=>makeReading({label:'Permission — '+label, value:'Checking…', note:true}));
+
+  const items=[
+    makeReading({label:'localStorage', value: ls}),
+    makeReading({label:'sessionStorage', value: ss}),
+    makeReading({label:'IndexedDB', value: window.indexedDB ? 'Available' : 'Not available'}),
+    rQuota,
+    ...permReadings,
+  ];
+  const chEl=makeChannel({num:'09', title:'Storage & Permissions', desc:"What can be remembered about you, and what you've already allowed — checked here without any prompt appearing.", items});
+  document.getElementById('channels').appendChild(chEl);
+
+  if (navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(est=>{
+      const used=Math.round((est.usage||0)/1024/1024*10)/10;
+      const quota=Math.round((est.quota||0)/1024/1024);
+      rQuota.valueEl.textContent=used+' MB used of ~'+quota+' MB available';
+    }).catch(()=>{ rQuota.valueEl.textContent='Not available'; });
+  } else {
+    rQuota.valueEl.textContent='Not supported';
+  }
+
+  permNames.forEach(([name], i)=>{
+    if (navigator.permissions && navigator.permissions.query){
+      navigator.permissions.query({name}).then(status=>{ permReadings[i].valueEl.textContent=status.state; })
+        .catch(()=>{ permReadings[i].valueEl.textContent='Not queryable in this browser'; });
+    } else {
+      permReadings[i].valueEl.textContent='Permissions API not supported';
+    }
+  });
+}
+
+function buildFingerprintChannel(){
+  const gl=getWebGLInfo();
+  const canvasHash=safe(()=>canvasFingerprint(),'Not available');
+  const rAudio=makeReading({label:'Audio processing signature', value:'Computing…', note:true});
+  const fonts=detectFonts(FONT_CANDIDATES);
+
+  const items=[
+    makeReading({label:'Canvas rendering hash', value: canvasHash, note:true}),
+    makeReading({label:'WebGL shading language', value: gl ? gl.shadingLangVersion : 'Not available'}),
+    makeReading({label:'WebGL max texture size', value: gl ? String(gl.maxTextureSize)+' px' : 'Not available'}),
+    makeReading({label:'Audio context sample rate', value: safe(()=>(new (window.AudioContext||window.webkitAudioContext)()).sampleRate+' Hz','Not available')}),
+    rAudio,
+    makeReading({label:'Fonts detected ('+fonts.length+' of '+FONT_CANDIDATES.length+' checked)', value: fonts.length ? fonts.join(', ') : 'None of the checked fonts matched'}),
+  ];
+  const chEl=makeChannel({num:'10', title:'Fingerprint Surface', desc:"None of this identifies you by name — but combined, these small technical details are often enough to tell you apart from almost anyone else visiting. This is not cryptographic; it's illustrative.", items});
+  document.getElementById('channels').appendChild(chEl);
+
+  audioFingerprint().then(sig=>{ rAudio.valueEl.textContent = sig!=null ? String(sig) : 'Not available'; });
+}
+
+function buildDeeperChannel(){
+  const items=[];
+
+  items.push(makeLockedReading({
+    label:'Precise location',
+    hint:'Uses the Geolocation API. Your browser will show its own permission prompt.',
+    onReveal:(btn,out)=>{
+      btn.disabled=true; btn.textContent='Asking…';
+      navigator.geolocation.getCurrentPosition(
+        pos=>{
+          btn.textContent='Revealed';
+          out.textContent=pos.coords.latitude.toFixed(5)+', '+pos.coords.longitude.toFixed(5)+' (±'+Math.round(pos.coords.accuracy)+' m)';
+        },
+        err=>{ btn.disabled=false; btn.textContent='Reveal'; out.textContent='Denied or unavailable: '+err.message; },
+        {timeout:8000}
+      );
+    }
+  }));
+
+  items.push(makeLockedReading({
+    label:'Camera & microphone device names',
+    hint:'Briefly requests camera/mic access just to read device labels, then immediately releases it — nothing is recorded.',
+    onReveal:(btn,out)=>{
+      btn.disabled=true; btn.textContent='Asking…';
+      navigator.mediaDevices.getUserMedia({audio:true,video:true}).then(stream=>{
+        stream.getTracks().forEach(t=>t.stop());
+        return navigator.mediaDevices.enumerateDevices();
+      }).then(devices=>{
+        btn.textContent='Revealed';
+        const names=devices.filter(d=>d.label).map(d=>'['+d.kind+'] '+d.label);
+        out.textContent = names.length ? names.join(' · ') : 'Access granted, but no labels returned';
+      }).catch(err=>{
+        btn.disabled=false; btn.textContent='Reveal'; out.textContent='Denied or unavailable: '+err.message;
+      });
+    }
+  }));
+
+  items.push(makeLockedReading({
+    label:'Motion & orientation sensors',
+    hint:'Live accelerometer/gyroscope data — mainly meaningful on a phone or tablet. Tap again to stop.',
+    onReveal:(btn,out)=>{
+      if (btn.dataset.active==='1'){
+        window.removeEventListener('devicemotion', btn._motionHandler);
+        window.removeEventListener('deviceorientation', btn._orientHandler);
+        btn.dataset.active='0'; btn.textContent='Reveal'; out.textContent='Stopped';
+        return;
+      }
+      function start(){
+        btn.dataset.active='1'; btn.textContent='Stop';
+        let seen=false;
+        btn._motionHandler=(e)=>{
+          seen=true;
+          const a=e.accelerationIncludingGravity||{};
+          out.textContent='Accel: x'+(a.x||0).toFixed(1)+' y'+(a.y||0).toFixed(1)+' z'+(a.z||0).toFixed(1);
+        };
+        btn._orientHandler=(e)=>{
+          seen=true;
+          out.textContent+=' · Tilt: α'+(e.alpha||0).toFixed(0)+' β'+(e.beta||0).toFixed(0)+' γ'+(e.gamma||0).toFixed(0);
+        };
+        window.addEventListener('devicemotion', btn._motionHandler);
+        window.addEventListener('deviceorientation', btn._orientHandler);
+        setTimeout(()=>{ if(!seen) out.textContent='No sensor data received — likely a desktop, or sensors are blocked.'; },2500);
+      }
+      if (typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
+        DeviceMotionEvent.requestPermission().then(state=>{
+          if (state==='granted') start(); else out.textContent='Permission denied';
+        }).catch(()=>{ out.textContent='Permission request failed'; });
+      } else {
+        start();
+      }
+    }
+  }));
+
+  items.push(makeLockedReading({
+    label:'Local network address (WebRTC)',
+    hint:"Modern browsers usually hide this behind a randomized .local name — an old privacy leak that's mostly patched now.",
+    onReveal:(btn,out)=>{
+      btn.disabled=true; btn.textContent='Scanning…';
+      detectLocalIPs(ips=>{
+        btn.disabled=false; btn.textContent='Reveal';
+        out.textContent = ips.length ? ips.join(', ') : 'No local address exposed by this browser';
+      });
+    }
+  }));
+
+  items.push(makeLockedReading({
+    label:'Public IP & rough location by IP',
+    hint:'🔒 This one actually leaves your device — it calls a third-party lookup (ipapi.co) from your browser.',
+    onReveal:(btn,out)=>{
+      btn.disabled=true; btn.textContent='Looking up…';
+      fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>{
+        btn.textContent='Revealed';
+        out.textContent=[d.ip, [d.city,d.region,d.country_name].filter(Boolean).join(', '), d.org].filter(Boolean).join(' — ');
+      }).catch(()=>{
+        btn.disabled=false; btn.textContent='Reveal';
+        out.textContent='Lookup blocked or unavailable — but note, your server logs already have this on every request.';
+      });
+    }
+  }));
+
+  const chEl=makeChannel({num:'11', title:'Deeper Reveals', desc:'These need your explicit OK — a real permission prompt, or an outside request. Nothing fires until you tap.', items, extraClass:'channel-gated'});
+  document.getElementById('channels').appendChild(chEl);
+}
+
+/* ---------- waveform ---------- */
+
+function setupWaveform(){
+  const canvas=document.getElementById('wave');
+  const ctx=canvas.getContext('2d');
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let waveData=new Array(220).fill(0);
+  let spike=0;
+
+  function resize(){
+    const rect=canvas.getBoundingClientRect();
+    canvas.width=Math.max(1,Math.round(rect.width*devicePixelRatio));
+    canvas.height=Math.max(1,Math.round(rect.height*devicePixelRatio));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function bump(mag){ spike=Math.max(-3,Math.min(3,spike+mag)); }
+  document.addEventListener('click', ()=>bump(1.4));
+  document.addEventListener('keydown', ()=>bump(1.0));
+  document.addEventListener('mousemove', ()=>bump(0.15));
+  document.addEventListener('scroll', ()=>bump(0.3), {passive:true});
+  window.addEventListener('focus', ()=>bump(1.6));
+  window.addEventListener('blur', ()=>bump(-1.2));
+  document.addEventListener('visibilitychange', ()=>bump(document.hidden?-1.6:1.6));
+
+  let t=0;
+  function draw(){
+    t += reduceMotion ? 0 : 0.12;
+    let v = reduceMotion ? 0 : (Math.sin(t)*0.12 + Math.sin(t*2.3)*0.05);
+    if (Math.abs(spike)>0.02){ v+=spike; spike*=0.62; } else { spike=0; }
+    waveData.push(v); waveData.shift();
+
+    const w=canvas.width, h=canvas.height;
+    ctx.clearRect(0,0,w,h);
+    ctx.beginPath();
+    ctx.lineWidth=2*devicePixelRatio;
+    ctx.strokeStyle='#5eead4';
+    ctx.shadowColor='rgba(94,234,212,0.6)';
+    ctx.shadowBlur=8;
+    const midY=h*0.5, scaleY=h*0.36;
+    waveData.forEach((val,i)=>{
+      const x=(i/(waveData.length-1))*w;
+      const y=midY-val*scaleY;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ---------- init ---------- */
+
+function init(){
+  document.getElementById('session-start').textContent=new Date().toLocaleString();
+  setupHeroVitals();
+  buildDeviceChannel();
+  buildDisplayChannel();
+  buildBrowserChannel();
+  buildNetworkChannel();
+  buildTimeChannel();
+  buildPowerChannel();
+  buildActivityChannel();
+  buildInputChannel();
+  buildStorageChannel();
+  buildFingerprintChannel();
+  buildDeeperChannel();
+  setupWaveform();
+  setupInteractionRate();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

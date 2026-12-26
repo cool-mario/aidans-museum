@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 410">
+ <defs>
+  <pattern id="desk" width="18" height="18" patternUnits="userSpaceOnUse">
+   <circle cx="6" cy="6" r="2" fill="#803753" opacity=".5"/>
+  </pattern>
+  <pattern id="rule" width="330" height="35" patternUnits="userSpaceOnUse">
+   <path d="M0 0h330" stroke="#7a9cb8" stroke-width="3"/>
+  </pattern>
+  <filter id="pulp"><feTurbulence baseFrequency=".12" numOctaves="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+  <g id="card" stroke="#3c2630" stroke-width="4">
+   <rect width="350" height="230" rx="5" x="-175" y="-115" fill="#563546" transform="translate(2 7)"/>
+   <rect width="350" height="230" rx="5" x="-175" y="-115" fill="#fff5d9"/>
+   <path d="M-175-58h350m-300-57v230" stroke="#db6453" stroke-width="2.5"/>
+   <path d="M-172-55h344v165h-344z" stroke="none" fill="url(#rule)"/>
+  </g>
+ </defs>
+ <path fill="#d98491" d="M0 0H600V410H0z"/>
+ <path fill="url(#desk)" d="M0 0H600V410H0z"/>
+ <g filter="url(#pulp)">
+  <use xlink:href="#card" transform="translate(312 178) rotate(13)"/>
+  <use xlink:href="#card" transform="translate(263 187) rotate(-17)"/>
+  <g transform="translate(264 221) rotate(-4)">
+   <use xlink:href="#card"/>
+   <g fill="#24334c">
+    <text x="-102" y="-72" font-family="Courier New,monospace" font-size="34" font-weight="bold" letter-spacing="2">My story</text>
+    <circle cx="-101" cy="-15" r="7"/><circle cx="-101" cy="23" r="7"/><circle cx="-101" cy="59" r="7"/>
+   </g>
+   <path d="M-76-14h84m13 0h82m-179 72h50m18 0h72" stroke="#334157" stroke-width="10" stroke-linecap="round"/>
+   <path d="M-85 8 113 1l-4 37-198 2z" fill="#ffdc26"/>
+   <text x="-76" y="33" font-family="Courier New,monospace" font-size="38" font-weight="bold" fill="#203148">key idea</text>
+   <path d="M-77 43q61-4 145-2" fill="none" stroke="#b04a37" stroke-width="5"/>
+   <path d="M-159-12q-38 20-5 41m-10-18 11 19 7-22" stroke="#a73734" stroke-linejoin="round" fill="none" stroke-width="5"/>
+  </g>
+  <g transform="translate(393 242) rotate(-47)" stroke="#27283a" stroke-width="5" stroke-linejoin="round">
+   <path fill="#27283a" d="M-8 0 24-14l19 35-45-3z"/>
+   <path fill="#f8c514" d="M8-10 49-29l3 50-33 3Z"/>
+   <path fill="#ffdc30" d="M36-34h206q10 0 10 11v53q0 8-12 8H34Z"/>
+   <path fill="#232f41" d="M42-33h24v70H42zm175 0h24q13 0 13 11v46q0 12-11 12h-26z"/>
+   <path stroke="#fff1a7" stroke-width="8" d="M76-19h128"/>
+   <path stroke="#aa7825" d="M78 27h121"/>
+  </g>
+  <g stroke="#fff1b8" stroke-width="8" stroke-linecap="round">
+   <path d="m44 128-24-11m54-19L43 66m62 11L95 39m411 236 42-17m-54 50 54 7m-77 19 30 29"/>
+  </g>
+ </g>
+</svg>

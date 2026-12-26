@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Archivist — Canvas Link Cleaner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:   #2C4A3E;
+    --green-light: #3D6355;
+    --parchment: #F5EDD6;
+    --parchment-dark: #EDE0BE;
+    --gold:    #9A7020;
+    --gold-light: #C9A84C;
+    --ink:     #1A1A1A;
+    --ink-soft: #3A3530;
+    --muted:   #7A6E60;
+    --border:  #C8B88A;
+  }
+
+  body {
+    background-color: var(--parchment);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background-color: var(--green);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-ornament {
+    display: block;
+    width: 100%;
+    height: 8px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--gold-light) 0px, var(--gold-light) 12px,
+      var(--green) 12px, var(--green) 16px,
+      var(--gold) 16px, var(--gold) 20px,
+      var(--green) 20px, var(--green) 24px
+    );
+  }
+
+  .header-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .header-glyph {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    margin-top: 4px;
+  }
+
+  .header-text h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--parchment);
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+  }
+
+  .header-text h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .header-text p {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: #A8C5B8;
+    margin-top: 0.35rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ── Main ── */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+  }
+
+  .instructions {
+    border-left: 3px solid var(--gold);
+    padding: 0.75rem 1rem;
+    margin-bottom: 2rem;
+    background: var(--parchment-dark);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .instructions p {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .instructions strong {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  /* ── Step labels ── */
+  .step-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--parchment);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-label span {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+  }
+
+  /* ── Edit boxes ── */
+  .edit-box {
+    width: 100%;
+    min-height: 180px;
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    background: #FFFDF6;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .edit-box:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(44,74,62,0.1);
+  }
+
+  .edit-box[data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: #B0A488;
+    pointer-events: none;
+    font-style: italic;
+  }
+
+  .output-box {
+    background: var(--parchment-dark);
+    border-color: var(--border);
+  }
+
+  .output-box a { color: var(--green); }
+  .output-box ol, .output-box ul { padding-left: 1.4em; }
+  .output-box li { margin-bottom: 4px; }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.75rem 0;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .divider-icon {
+    color: var(--gold);
+    font-size: 1.1rem;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* ── Buttons ── */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    align-items: center;
+  }
+
+  button {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+    line-height: 1;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--green);
+    color: var(--parchment);
+    border: none;
+    padding: 10px 22px;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover { background: var(--green-light); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--border);
+    padding: 9px 18px;
+  }
+
+  .btn-secondary:hover {
+    background: var(--parchment-dark);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .status {
+    font-size: 0.82rem;
+    color: var(--green);
+    font-style: italic;
+    margin-left: 4px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 1.5rem 1rem 2.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-style: italic;
+    letter-spacing: 0.02em;
+    border-top: 1px solid var(--border);
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* ── Scrollbar ── */
+  .edit-box::-webkit-scrollbar { width: 6px; }
+  .edit-box::-webkit-scrollbar-track { background: transparent; }
+  .edit-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+<link rel="stylesheet" href="../../assets/css/back-button.css">
+</head>
+<body>
+
+<header>
+  <div class="header-ornament"></div>
+  <div class="header-inner">
+    <!-- Eye of Horus / papyrus glyph as inline SVG -->
+    <svg class="header-glyph" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <ellipse cx="28" cy="28" rx="26" ry="26" fill="none" stroke="#C9A84C" stroke-width="1.5"/>
+      <!-- Simplified ankh -->
+      <ellipse cx="28" cy="17" rx="6" ry="7" fill="none" stroke="#C9A84C" stroke-width="1.5"/>
+      <line x1="28" y1="24" x2="28" y2="42" stroke="#C9A84C" stroke-width="1.5"/>
+      <line x1="20" y1="31" x2="36" y2="31" stroke="#C9A84C" stroke-width="1.5"/>
+    </svg>
+    <div class="header-text">
+      <h1>The <em>Archivist</em></h1>
+      <p>Canvas Study List — Link Cleaner</p>
+    </div>
+    <a class="archive-link" href="../../index.html" aria-label="Back to archive">← Archive</a>
+  </div>
+  <div class="header-ornament"></div>
+</header>
+
+<main>
+  <div class="instructions">
+    <p><strong>How to use:</strong> Copy your study list from Canvas, paste it below, then press <strong>Clean</strong>. The tool removes all "Links to an external site." text while keeping your links and numbered list intact. Copy the result and paste into Google Docs.</p>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step-label">
+    <div class="step-num">I</div>
+    <span>Paste your Canvas content here</span>
+  </div>
+  <div
+    id="input"
+    class="edit-box"
+    contenteditable="true"
+    data-placeholder="Paste directly from Canvas — your links and numbered list will be preserved…"
+  ></div>
+
+  <div class="btn-row">
+    <button class="btn-primary" onclick="clean()">Clean ✦</button>
+    <button class="btn-secondary" onclick="clearAll()">Clear all</button>
+    <span class="status" id="status-top"></span>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-icon">𓂀</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step-label">
+    <div class="step-num">II</div>
+    <span>Cleaned result — copy and paste into Google Docs</span>
+  </div>
+  <div id="output" class="edit-box output-box" contenteditable="true"></div>
+
+  <div class="btn-row">
+    <button class="btn-primary" onclick="copyOut()">Copy result ✦</button>
+    <span class="status" id="status-bottom"></span>
+  </div>
+</main>
+
+<footer>
+  Made for art history study &nbsp;·&nbsp; removes "Links to an external site." from Canvas pastes
+</footer>
+
+<script>
+  function clean() {
+    const input = document.getElementById('input');
+    const output = document.getElementById('output');
+
+    if (!input.innerHTML.trim() || !input.textContent.trim()) {
+      setStatus('status-top', 'Paste something first.');
+      return;
+    }
+
+    const clone = input.cloneNode(true);
+
+    clone.querySelectorAll('a').forEach(a => {
+      const cleaned = (a.textContent || '')
+        .replace(/Links to an external site\.?/g, '')
+        .replace(/,\s*$/, '')
+        .trim();
+      if (cleaned) {
+        a.textContent = cleaned;
+      } else {
+        a.remove();
+      }
+    });
+
+    clone.querySelectorAll('img').forEach(img => {
+      const alt = img.getAttribute('alt') || '';
+      const src = img.getAttribute('src') || '';
+      if (alt.includes('external') || src.includes('external')) img.remove();
+    });
+
+    let html = clone.innerHTML;
+    html = html
+      .replace(/Links to an external site\.?/gi, '')
+      .replace(/,\s*(<\/a>)/gi, '$1')
+      .replace(/&nbsp;Links to an external site\.?/gi, '');
+
+    output.innerHTML = html;
+    setStatus('status-top', 'Done — see cleaned result below.');
+  }
+
+  function copyOut() {
+    const output = document.getElementById('output');
+    if (!output.textContent.trim()) {
+      setStatus('status-bottom', 'Nothing to copy yet.');
+      return;
+    }
+    const sel = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(output);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    try {
+      const ok = document.execCommand('copy');
+      sel.removeAllRanges();
+      if (ok) {
+        setStatus('status-bottom', 'Copied — paste into Google Docs.');
+        setTimeout(() => setStatus('status-bottom', ''), 3500);
+      } else {
+        setStatus('status-bottom', 'Select the text above and copy manually.');
+      }
+    } catch(e) {
+      sel.removeAllRanges();
+      setStatus('status-bottom', 'Select the text above and copy manually.');
+    }
+  }
+
+  function clearAll() {
+    document.getElementById('input').innerHTML = '';
+    document.getElementById('output').innerHTML = '';
+    setStatus('status-top', '');
+    setStatus('status-bottom', '');
+  }
+
+  function setStatus(id, msg) {
+    document.getElementById(id).textContent = msg;
+  }
+</script>
+</body>
+</html>

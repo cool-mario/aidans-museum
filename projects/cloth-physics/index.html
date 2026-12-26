@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloth &amp; Net — a physics study</title>
+<style>
+  :root{
+    --bg: #14140f;
+    --panel: #1b1b15;
+    --canvas-bg: #1f1f18;
+    --text: #ece7d8;
+    --text-dim: #9a9484;
+    --accent: #c98a4b;
+    --accent-dim: #8a5f34;
+    --border: #322f26;
+    --thread-cloth: #2bb88a;
+    --thread-net: #e2793d;
+    --thread-warn: #e2483f;
+    --anchor: #cfc9b8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:48px 20px 64px;
+  }
+  main{width:100%;max-width:720px;}
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 8px;
+    font-weight:600;
+  }
+  h1{
+    font-size:32px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0 0 18px;
+  }
+  .seam{
+    border:none;
+    border-top:1px dashed var(--border);
+    margin:0 0 28px;
+  }
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:16px;
+  }
+  select, button{
+    background:var(--canvas-bg);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:8px 12px;
+    font-size:13px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  select:hover, button:hover{
+    border-color:var(--accent-dim);
+  }
+  button:active{
+    transform:scale(0.97);
+  }
+  .field{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    color:var(--text-dim);
+  }
+  .tear-row, .settings-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .tear-row .field, .settings-row .field{flex:1;}
+  input[type="range"]{
+    width:110px;
+    accent-color:var(--accent);
+  }
+  .tear-row input[type="range"], .settings-row input[type="range"]{
+    flex:1;
+    width:100%;
+    min-width:0;
+  }
+  .value-readout{
+    width:44px;
+    flex-shrink:0;
+    text-align:right;
+    font-size:12px;
+    color:var(--text-dim);
+    font-variant-numeric:tabular-nums;
+  }
+  input[type="range"]:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+  }
+  input[type="checkbox"]{
+    width:15px;
+    height:15px;
+    accent-color:var(--accent);
+    flex-shrink:0;
+  }
+  #status{
+    font-size:12px;
+    color:var(--text-dim);
+    margin-left:auto;
+    font-variant-numeric:tabular-nums;
+  }
+  .stage{
+    background:var(--canvas-bg);
+    border:1px dashed var(--border);
+    border-radius:16px;
+    padding:12px;
+  }
+  canvas{
+    display:block;
+    width:100%;
+    height:480px;
+    touch-action:none;
+    cursor:grab;
+    user-select:none;
+    -webkit-user-select:none;
+    border-radius:10px;
+  }
+  .caption{
+    font-size:13px;
+    color:var(--text-dim);
+    margin:14px 4px 0;
+    line-height:1.6;
+  }
+  .caption b{color:var(--text);font-weight:600;}
+  footer{
+    font-size:12px;
+    color:var(--text-dim);
+    margin:28px 4px 0;
+    padding-top:16px;
+    border-top:1px dashed var(--border);
+  }
+</style>
+<link rel="stylesheet" href="../../assets/css/back-button.css">
+</head>
+<body>
+<main>
+  <div class="archive-heading"><p class="eyebrow">Physics study</p><a class="archive-link" href="../../index.html" aria-label="Back to archive">← Archive</a></div>
+  <h1>Cloth &amp; net</h1>
+  <hr class="seam">
+
+  <div class="controls">
+    <select id="modeSel">
+      <option value="cloth">Cloth</option>
+      <option value="stretch">Stretch</option>
+      <option value="net">Net</option>
+    </select>
+    <label class="field">
+      <input type="checkbox" id="windChk">
+      Wind
+    </label>
+    <label class="field">
+      <input type="checkbox" id="gravityChk">
+      Zero-G
+    </label>
+    <button id="resetBtn">Reset</button>
+    <button id="dropBtn">Drop</button>
+    <button id="restoreBtn">Restore</button>
+    <button id="settingsBtn">Settings</button>
+    <span id="status"></span>
+  </div>
+
+  <div class="controls tear-row">
+    <label class="field">
+      Tear strength
+      <input type="range" id="tearRange" min="1" max="9" step="0.1" value="4">
+    </label>
+    <label class="field" style="flex:none;">
+      <input type="checkbox" id="unbreakableChk">
+      Unbreakable
+    </label>
+  </div>
+
+  <div class="controls settings-row" id="settingsPanel" style="display:none;">
+    <label class="field">
+      Gravity
+      <input type="range" id="gravityRange" min="0" max="1.5" step="0.01" value="0.4">
+      <span class="value-readout" id="gravityVal">0.40</span>
+    </label>
+    <label class="field">
+      Air resistance
+      <input type="range" id="airRange" min="0" max="100" step="1" value="10">
+      <span class="value-readout" id="airVal">10%</span>
+    </label>
+  </div>
+
+  <div class="stage">
+    <canvas id="cloth"></canvas>
+  </div>
+
+  <p class="caption">Drag a point to stretch it. Pull hard or fast enough and the threads snap — <b>tear strength</b> controls how much force it takes, or flip on <b>Unbreakable</b> to disable tearing entirely. <b>Zero-G</b> turns off gravity so the fabric just floats where you leave it. <b>Restore</b> eases every point back to its starting spot (torn threads stay torn). Open <b>Settings</b> to tune gravity and air resistance directly. Press <b>Space</b> to pause or resume.</p>
+
+  <footer>Verlet integration with distance constraints, plus one-sided bend constraints so the fabric resists folding over on itself.</footer>
+</main>
+
+<script>
+(function(){
+var canvas = document.getElementById('cloth');
+var ctx = canvas.getContext('2d');
+var DPR = Math.min(window.devicePixelRatio || 1, 2);
+var points = [], constraints = [], bendConstraints = [], totalConstraints = 0;
+var grabbedPoint = null;
+var mouseX = 0, mouseY = 0;
+var windOn = false, windTime = 0;
+var zeroG = false;
+var unbreakable = false;
+var paused = false;
+var dampingOverride = null;
+var restoring = false, restoreStart = 0, restoreDuration = 480;
+var tearFactor = 4;
+var mode = 'cloth';
+var gravity = 0.4, substeps = 4;
+var maxDragStep = 30;
+var maxSpeed = 32;
+var statusEl = document.getElementById('status');
+
+var modeParams = {
+  cloth:   { spacing:17, pinEvery:1, shear:true,  stiffness:1,    iterations:4, damping:0.98,  bendFactor:0.32, threadColor:'#2bb88a' },
+  stretch: { spacing:20, pinEvery:1, shear:true,  stiffness:0.22, iterations:2, damping:0.996, bendFactor:0,    threadColor:'#7a8cd8' },
+  net:     { spacing:34, pinEvery:3, shear:false, stiffness:1,    iterations:4, damping:0.98,  bendFactor:0.28, threadColor:'#e2793d' }
+};
+
+function resizeCanvas(){
+  var rect = canvas.getBoundingClientRect();
+  canvas.width = Math.round(rect.width * DPR);
+  canvas.height = Math.round(rect.height * DPR);
+}
+
+function addConstraint(i, j){
+  var p1 = points[i], p2 = points[j];
+  constraints.push({i:i, j:j, restLength: Math.hypot(p1.x-p2.x, p1.y-p2.y), active:true});
+}
+function addBend(i, j){
+  var p1 = points[i], p2 = points[j];
+  bendConstraints.push({i:i, j:j, restLength: Math.hypot(p1.x-p2.x, p1.y-p2.y)});
+}
+
+function buildGrid(){
+  points = []; constraints = []; bendConstraints = [];
+  var params = modeParams[mode];
+  var w = canvas.width / DPR, h = canvas.height / DPR;
+  var spacing = params.spacing, pinEvery = params.pinEvery, shear = params.shear;
+  var cols = Math.max(5, Math.floor((w - 40) / spacing) + 1);
+  var rows = Math.max(5, Math.floor((h - 60) / spacing) + 1);
+  var startX = (w - (cols - 1) * spacing) / 2;
+  var startY = 26;
+  for(var y=0; y<rows; y++){
+    for(var x=0; x<cols; x++){
+      var px = startX + x*spacing, py = startY + y*spacing;
+      var pinned = (y === 0) && (x % pinEvery === 0);
+      points.push({x:px, y:py, oldX:px, oldY:py, pinned:pinned, origX:px, origY:py, origPinned:pinned});
+    }
+  }
+  function idx(x,y){ return y*cols + x; }
+  for(var y2=0; y2<rows; y2++){
+    for(var x2=0; x2<cols; x2++){
+      if(x2 < cols-1) addConstraint(idx(x2,y2), idx(x2+1,y2));
+      if(y2 < rows-1) addConstraint(idx(x2,y2), idx(x2,y2+1));
+      if(shear && x2 < cols-1 && y2 < rows-1){
+        addConstraint(idx(x2,y2), idx(x2+1,y2+1));
+        addConstraint(idx(x2+1,y2), idx(x2,y2+1));
+      }
+      if(params.bendFactor > 0){
+        if(x2 < cols-2) addBend(idx(x2,y2), idx(x2+2,y2));
+        if(y2 < rows-2) addBend(idx(x2,y2), idx(x2,y2+2));
+      }
+    }
+  }
+  totalConstraints = constraints.length;
+  grabbedPoint = null;
+  restoring = false;
+}
+
+
+function reset(){
+  resizeCanvas();
+  buildGrid();
+}
+
+function pointerPos(e){
+  var rect = canvas.getBoundingClientRect();
+  var t = e.touches && e.touches[0];
+  var cx = (t ? t.clientX : e.clientX) - rect.left;
+  var cy = (t ? t.clientY : e.clientY) - rect.top;
+  return {x:cx, y:cy};
+}
+
+function onDown(e){
+  var pos = pointerPos(e);
+  mouseX = pos.x; mouseY = pos.y;
+  var nearest = null, nd = 42;
+  for(var k=0; k<points.length; k++){
+    var p = points[k];
+    var d = Math.hypot(p.x - pos.x, p.y - pos.y);
+    if(d < nd){ nd = d; nearest = p; }
+  }
+  if(nearest){ grabbedPoint = nearest; canvas.style.cursor = 'grabbing'; }
+  e.preventDefault();
+}
+function onMove(e){
+  var pos = pointerPos(e);
+  mouseX = pos.x; mouseY = pos.y;
+  if(grabbedPoint) e.preventDefault();
+}
+function onUp(){
+  grabbedPoint = null;
+  canvas.style.cursor = 'grab';
+}
+canvas.addEventListener('pointerdown', onDown);
+window.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+canvas.addEventListener('touchstart', onDown, {passive:false});
+window.addEventListener('touchmove', onMove, {passive:false});
+window.addEventListener('touchend', onUp);
+
+function substep(dt){
+  var params = modeParams[mode];
+  var damping = (dampingOverride !== null) ? dampingOverride : params.damping;
+  var iterations = params.iterations, stiffness = params.stiffness, bendFactor = params.bendFactor;
+  var w = canvas.width/DPR, h = canvas.height/DPR;
+  windTime += 0.02*dt;
+  var windX = windOn ? (Math.sin(windTime)*0.25 + 0.15) * dt : 0;
+  var g = (zeroG ? 0 : gravity) * dt;
+  var maxDrag = maxDragStep * dt;
+  for(var k=0; k<points.length; k++){
+    var p = points[k];
+    if(p === grabbedPoint){
+      var ddx = mouseX - p.x, ddy = mouseY - p.y;
+      var dd = Math.hypot(ddx, ddy);
+      if(dd > maxDrag && dd > 0){ ddx = ddx/dd*maxDrag; ddy = ddy/dd*maxDrag; }
+      p.oldX = p.x; p.oldY = p.y;
+      p.x += ddx; p.y += ddy;
+      continue;
+    }
+    if(p.pinned) continue;
+    var vx = (p.x - p.oldX) * damping;
+    var vy = (p.y - p.oldY) * damping;
+    var speed = Math.hypot(vx, vy);
+    if(speed > maxSpeed){ vx = vx/speed*maxSpeed; vy = vy/speed*maxSpeed; }
+    p.oldX = p.x; p.oldY = p.y;
+    p.x += vx + windX;
+    p.y += vy + g;
+    if(p.x < 2){ p.x = 2; p.oldX = p.x; }
+    if(p.x > w-2){ p.x = w-2; p.oldX = p.x; }
+    if(p.y < 2){ p.y = 2; p.oldY = p.y; }
+    if(p.y > h-2){ p.y = h-2; p.oldY = p.y; }
+  }
+  for(var it=0; it<iterations; it++){
+    for(var c2=0; c2<constraints.length; c2++){
+      var c = constraints[c2];
+      if(!c.active) continue;
+      var p1 = points[c.i], p2 = points[c.j];
+      var dx = p2.x - p1.x, dy = p2.y - p1.y;
+      var dist = Math.hypot(dx, dy) || 0.0001;
+      var tearAt = c.restLength * tearFactor + 6;
+      if(!unbreakable && dist > tearAt){ c.active = false; continue; }
+      var diff = (dist - c.restLength) / dist;
+      var offX = dx*0.5*diff*stiffness, offY = dy*0.5*diff*stiffness;
+      if(p1 !== grabbedPoint && !p1.pinned){ p1.x += offX; p1.y += offY; }
+      if(p2 !== grabbedPoint && !p2.pinned){ p2.x -= offX; p2.y -= offY; }
+    }
+    if(bendFactor > 0){
+      for(var b=0; b<bendConstraints.length; b++){
+        var bc = bendConstraints[b];
+        var bp1 = points[bc.i], bp2 = points[bc.j];
+        var bdx = bp2.x - bp1.x, bdy = bp2.y - bp1.y;
+        var bdist = Math.hypot(bdx, bdy) || 0.0001;
+        var minDist = bc.restLength * bendFactor;
+        if(bdist < minDist){
+          var bdiff = (bdist - minDist) / bdist;
+          var boffX = bdx*0.5*bdiff, boffY = bdy*0.5*bdiff;
+          if(bp1 !== grabbedPoint && !bp1.pinned){ bp1.x += boffX; bp1.y += boffY; }
+          if(bp2 !== grabbedPoint && !bp2.pinned){ bp2.x -= boffX; bp2.y -= boffY; }
+        }
+      }
+    }
+  }
+}
+
+function update(){
+  for(var s=0; s<substeps; s++){
+    substep(1/substeps);
+  }
+}
+
+function easeOutCubic(t){
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function startRestore(){
+  if(points.length === 0) return;
+  grabbedPoint = null;
+  for(var k=0; k<points.length; k++){
+    var p = points[k];
+    p.startX = p.x; p.startY = p.y;
+  }
+  restoring = true;
+  restoreStart = performance.now();
+}
+
+function stepRestore(){
+  var t = (performance.now() - restoreStart) / restoreDuration;
+  if(t >= 1) t = 1;
+  var e = easeOutCubic(t);
+  for(var k=0; k<points.length; k++){
+    var p = points[k];
+    p.x = p.startX + (p.origX - p.startX) * e;
+    p.y = p.startY + (p.origY - p.startY) * e;
+  }
+  if(t >= 1){
+    for(var k2=0; k2<points.length; k2++){
+      var p2 = points[k2];
+      p2.oldX = p2.x; p2.oldY = p2.y;
+      p2.pinned = p2.origPinned;
+    }
+    restoring = false;
+  }
+}
+
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.scale(DPR,DPR);
+  var threadColor = modeParams[mode].threadColor;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = mode === 'net' ? 2.4 : 1.3;
+  var active = 0;
+  for(var k=0; k<constraints.length; k++){
+    var c = constraints[k];
+    if(!c.active) continue;
+    active++;
+    var p1 = points[c.i], p2 = points[c.j];
+    var dist = Math.hypot(p2.x-p1.x, p2.y-p1.y);
+    var stretch = Math.min(1, Math.max(0, (dist/c.restLength - 1)/(tearFactor-1)));
+    ctx.strokeStyle = threadColor;
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+    if(stretch > 0.08){
+      ctx.strokeStyle = '#e2483f';
+      ctx.globalAlpha = stretch;
+      ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+  ctx.fillStyle = '#cfc9b8';
+  for(var m=0; m<points.length; m++){
+    if(points[m].pinned){
+      ctx.beginPath(); ctx.arc(points[m].x, points[m].y, 3.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  if(statusEl) statusEl.textContent = (paused ? 'Paused — ' : '') + 'Threads intact: ' + active + ' / ' + totalConstraints;
+}
+
+function loop(){
+  if(restoring){
+    stepRestore();
+  } else if(!paused){
+    update();
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function syncAirSliderToMode(){
+  dampingOverride = null;
+  var d = modeParams[mode].damping;
+  var val = Math.round((1 - d) / 0.2 * 100);
+  val = Math.max(0, Math.min(100, val));
+  var slider = document.getElementById('airRange');
+  slider.value = val;
+  document.getElementById('airVal').textContent = val + '%';
+}
+
+document.getElementById('modeSel').addEventListener('change', function(e){
+  mode = e.target.value;
+  reset();
+  syncAirSliderToMode();
+});
+document.getElementById('tearRange').addEventListener('input', function(e){
+  tearFactor = parseFloat(e.target.value);
+});
+document.getElementById('windChk').addEventListener('change', function(e){
+  windOn = e.target.checked;
+});
+document.getElementById('gravityChk').addEventListener('change', function(e){
+  zeroG = e.target.checked;
+  document.getElementById('gravityRange').disabled = zeroG;
+});
+document.getElementById('unbreakableChk').addEventListener('change', function(e){
+  unbreakable = e.target.checked;
+  document.getElementById('tearRange').disabled = unbreakable;
+});
+document.getElementById('gravityRange').addEventListener('input', function(e){
+  gravity = parseFloat(e.target.value);
+  document.getElementById('gravityVal').textContent = gravity.toFixed(2);
+});
+document.getElementById('airRange').addEventListener('input', function(e){
+  var val = parseFloat(e.target.value);
+  dampingOverride = 1 - (val/100) * 0.2;
+  document.getElementById('airVal').textContent = val + '%';
+});
+document.getElementById('settingsBtn').addEventListener('click', function(){
+  var panel = document.getElementById('settingsPanel');
+  panel.style.display = (panel.style.display === 'none') ? 'flex' : 'none';
+});
+document.getElementById('resetBtn').addEventListener('click', reset);
+document.getElementById('dropBtn').addEventListener('click', function(){
+  for(var k=0; k<points.length; k++) points[k].pinned = false;
+});
+document.getElementById('restoreBtn').addEventListener('click', startRestore);
+
+window.addEventListener('keydown', function(e){
+  if(e.code === 'Space' || e.key === ' '){
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    if(tag === 'input' || tag === 'select' || tag === 'button' || tag === 'textarea') return;
+    e.preventDefault();
+    paused = !paused;
+  }
+});
+
+window.addEventListener('resize', reset);
+
+requestAnimationFrame(function(){
+  reset();
+  syncAirSliderToMode();
+  requestAnimationFrame(loop);
+});
+})();
+</script>
+</body>
+</html>
