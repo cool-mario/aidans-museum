@@ -74,6 +74,8 @@ backend for a new card. Use projects.js for catalog examples and README.md for l
    An optional `style` selects a scoped `[data-style="…"] .name` rule in
    `assets/css/museum.css`. Keep titles legible at the smallest card width.
    The grid, theme comparison, preview loading and Surprise me use the catalog.
+   The component viewer's organizer exports the complete catalog in its new
+   order. Preserve every entry and field if changing the organizer.
    Keep the public README exhibit list up to date. Avoid hard-coded counts
    or one-off homepage logic.
 

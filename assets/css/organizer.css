@@ -1,0 +1,53 @@
+/* Only loaded by the component viewer. */
+#organizer-panel {
+  background:var(--mount); border:1px dashed var(--rule);
+  box-shadow:0 3px 9px var(--shadow); margin:-16px 0 39px;
+  padding:15px 18px; align-items:center; gap:18px; z-index:6;
+  transition:background-color var(--dissolve), color var(--dissolve);
+}
+#organizer-panel:not([hidden]) { display:flex; flex-wrap:wrap }
+.organizer-info { flex:1 1 300px; min-width:0; }
+.organizer-info strong { font:bold .9rem var(--mono); color:var(--accent) }
+.organizer-info p { margin:5px 0 0; line-height:1.4; font-size:.92rem }
+#order-message { color:var(--caption); overflow-wrap:anywhere }
+.organizer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+#export-order { background:var(--accent); border-color:var(--accent); color:var(--mount) }
+#export-order:hover { color:var(--mount); filter:brightness(1.12) }
+#reset-order:disabled, #surprise:disabled { opacity:.5; cursor:default }
+
+#collection[data-arranging="true"] > .card {
+  cursor:grab; user-select:none;
+}
+/* Keep artwork visible during reordering, unless Show previews is on. */
+:root:not([data-previews="true"]) #collection[data-arranging="true"] > .card .strip {
+  transform:translateY(0); transition-delay:0s;
+}
+#collection[data-arranging="true"] > .card:hover,
+#collection[data-arranging="true"] > .card:focus-visible { transform:rotate(var(--tilt)) }
+#collection[data-arranging="true"] > .card::after {
+  content:"⠿"; position:absolute; top:9px; right:9px;
+  border:1px solid var(--rule); border-radius:3px; background:var(--mount);
+  color:var(--ink); font:bold 22px/1 var(--mono); padding:5px 8px;
+  pointer-events:none;
+}
+#collection[data-arranging="true"] > .card:active { cursor:grabbing }
+#collection[data-arranging="true"] > .card.is-picked {
+  outline:3px solid var(--accent); outline-offset:5px;
+  box-shadow:0 6px 16px var(--shadow);
+}
+#collection[data-arranging="true"] > .card.is-picked::after {
+  content:"Picked up"; font:bold .75rem/1 var(--mono); background:var(--accent); color:var(--mount);
+}
+#collection[data-arranging="true"] > .card.is-dragging { opacity:.45 }
+#collection[data-arranging="true"] > .card.is-destination {
+  outline:3px dashed var(--accent); outline-offset:5px;
+}
+@media (min-width:961px) {
+  #organizer-panel { position:sticky; top:12px }
+}
+@media (max-width:680px) {
+  #organizer-panel { margin-top:-12px; padding:12px; gap:12px }
+  .organizer-info { flex-basis:100% }
+  .organizer-actions { width:100% }
+  .organizer-actions button { flex:1 1 auto; min-height:42px; font-size:.8rem }
+}

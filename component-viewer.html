@@ -8,12 +8,14 @@
   <link rel="icon" href="./assets/illustrations/museum.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/css/museum.css">
   <link rel="stylesheet" href="./assets/css/back-button.css">
+  <link rel="stylesheet" href="./assets/css/organizer.css">
   <script>
     // Preview themes without reading or changing the museum's saved preference.
     document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   </script>
   <script defer src="./projects.js"></script>
   <script defer src="./assets/js/museum.js"></script>
+  <script defer src="./assets/js/organizer.js"></script>
   <style>
     /* The switches and theme transitions use the same styles as the homepage. */
     .kicker, .hint { transition:color var(--dissolve) }
@@ -242,6 +244,10 @@
           Project cards
         </h2>
         <div class="rule"></div>
+        <button id="arrange" class="control" aria-pressed="false" aria-controls="collection" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M8 3 4 7l4 4m13 6H3m13-4 4 4-4 4"/></svg>
+          <span>Arrange cards</span>
+        </button>
         <button id="previews" class="control" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
           Show previews
@@ -251,6 +257,20 @@
           Surprise me
         </button>
       </div>
+      <section id="organizer-panel" aria-label="Project order" hidden>
+        <div class="organizer-info">
+          <strong id="order-state">Catalog order</strong>
+          <p id="arrange-help">Drag one card onto another to move it to that position. On touchscreens, tap a card to pick it up, then tap its destination. Use arrow keys to move a focused card.</p>
+          <p id="order-message" role="status" aria-live="polite">Changes stay in this tab until you export.</p>
+        </div>
+        <div class="organizer-actions">
+          <button class="control" id="reset-order" type="button">Reset order</button>
+          <button class="control" id="export-order" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+            Download projects.js
+          </button>
+        </div>
+      </section>
       <div id="collection" aria-labelledby="heading"></div>
       <p id="error" role="alert" hidden>The exhibit list couldn’t load. Check that projects.js is available and contains a valid list.</p>
       <noscript>Enable JavaScript to open the exhibit catalog.</noscript>
@@ -266,7 +286,7 @@
           <span class="description" hidden></span>
         </a>
       </template>
-      <p class="hint">Hover, focus or tap an illustration to preview it. Projects open in a new tab.</p>
+      <p class="hint" id="preview-help">Hover, focus or tap an illustration to preview it. Projects open in a new tab.</p>
     </main>
     <footer>
       <a class="archive-link" href="./index.html" target="_blank" rel="noopener">← Archive</a>

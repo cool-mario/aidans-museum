@@ -41,7 +41,7 @@ class Page(HTMLParser):
 
 
 ids = set()
-for page in ["index.html", "compare.html"]:
+for page in ["index.html", "compare.html", "component-viewer.html"]:
     Page(page)
 for item in entries:
     key = item["id"]
