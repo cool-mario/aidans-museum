@@ -2,6 +2,22 @@ const grid = document.querySelector('#collection');
 const template = document.querySelector('#exhibit');
 const surprise = document.querySelector('#surprise');
 
+// Only the homepage ornament opens the viewer. Keep the viewer's own footer decorative.
+const entrance = document.querySelector('#viewer-entrance');
+if (entrance) {
+  const openViewer = () => location.assign('./component-viewer.html');
+  let lastTap = -Infinity;
+  entrance.addEventListener('dblclick', openViewer);
+  entrance.addEventListener('click', event => {
+    // Keyboard and assistive technology activate buttons with a zero click count.
+    if (event.detail === 0) return openViewer();
+    if (event.pointerType === 'touch' || (!event.pointerType && matchMedia('(hover: none)').matches)) {
+      if (event.timeStamp - lastTap < 400) return openViewer();
+      lastTap = event.timeStamp;
+    }
+  });
+}
+
 // Observe the card itself. Its preview starts clipped below the artwork, so
 // native lazy loading on that image can wait for a scroll that never happens.
 const nearViewport = typeof IntersectionObserver === 'undefined' ? null :

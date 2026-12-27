@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Interval — A Date Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold-dark:  #6B4F18;
+    --gold-mid:   #C9A84C;
+    --gold-light: #F0D98A;
+    --gold-shine: #FFF0B0;
+    --gold-dim:   #8A6E30;
+    --ink:        #0E0D0B;
+    --parchment:  #F7F2E8;
+    --warm-dark:  #1A1712;
+    --warm-mid:   #2C2820;
+    --text-muted: #8A7F6E;
+
+    /* metallic sweep gradient */
+    --gold-gradient: linear-gradient(
+      105deg,
+      #6B4F18 0%,
+      #C9A84C 28%,
+      #F0D98A 45%,
+      #FFF0B0 50%,
+      #F0D98A 55%,
+      #C9A84C 72%,
+      #6B4F18 100%
+    );
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 1rem 4rem;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(201,168,76,0.04) 59px, rgba(201,168,76,0.04) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(201,168,76,0.04) 59px, rgba(201,168,76,0.04) 60px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 5rem 0 3rem;
+    animation: fadeUp 1s ease both;
+  }
+
+  .header-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .ornament-line {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-mid));
+  }
+  .ornament-line.right {
+    background: linear-gradient(to left, transparent, var(--gold-mid));
+  }
+
+  .ornament-diamond {
+    width: 8px;
+    height: 8px;
+    background: var(--gold-gradient);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  .ornament-diamond-sm {
+    width: 4px;
+    height: 4px;
+    background: var(--gold-dim);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  .site-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 500;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    line-height: 1.1;
+    letter-spacing: 0.06em;
+    /* metallic text */
+    background: var(--gold-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.6rem;
+  }
+
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Card ── */
+  .card {
+    width: 100%;
+    border: 1px solid rgba(201,168,76,0.22);
+    background: var(--warm-dark);
+    padding: 2.5rem 2.5rem 2.8rem;
+    animation: fadeUp 1s 0.2s ease both;
+    position: relative;
+  }
+
+  /* ── Corner brackets — real elements, all 4 ── */
+  .corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: transparent;
+    border-style: solid;
+    /* metallic gold using a box-shadow trick isn't needed; use background on the lines */
+  }
+
+  /* We draw each corner as two thin rectangles via ::before and ::after,
+     both colored with the metallic gradient */
+  .corner::before,
+  .corner::after {
+    content: '';
+    position: absolute;
+    background: var(--gold-gradient);
+  }
+
+  /* horizontal bar */
+  .corner::before { height: 2px; width: 20px; top: 0; left: 0; }
+  /* vertical bar */
+  .corner::after  { width: 2px; height: 20px; top: 0; left: 0; }
+
+  .corner.tl { top: -1px;    left: -1px; }
+  .corner.tr { top: -1px;    right: -1px; transform: scaleX(-1); }
+  .corner.bl { bottom: -1px; left: -1px;  transform: scaleY(-1); }
+  .corner.br { bottom: -1px; right: -1px; transform: scale(-1,-1); }
+
+  /* ── Date inputs ── */
+  .dates-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .field label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+
+  .field input[type="date"] {
+    background: var(--warm-mid);
+    border: none;
+    border-bottom: 1px solid rgba(201,168,76,0.35);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    padding: 0.5rem 0.25rem 0.5rem;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.3s;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+
+  .field input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.7) sepia(1) saturate(1.5) hue-rotate(5deg);
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  .field input[type="date"]:focus,
+  .field input[type="date"]:hover {
+    border-bottom-color: var(--gold-light);
+  }
+
+  .to-arrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold-dim);
+    font-size: 1.4rem;
+    padding-bottom: 0.55rem;
+    white-space: nowrap;
+  }
+
+  /* ── Calculate Button ── */
+  .btn-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2.8rem;
+  }
+
+  button.calculate {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #1A1200;
+    background: var(--gold-gradient);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    border: none;
+    padding: 0.9rem 3rem;
+    cursor: pointer;
+    transition: background-position 0.5s ease, transform 0.15s;
+    position: relative;
+    text-shadow: 0 1px 0 rgba(255,240,176,0.3);
+  }
+
+  button.calculate:hover {
+    background-position: 0% 0;
+  }
+  button.calculate:active { transform: scale(0.98); }
+
+  /* outer glow frame */
+  button.calculate::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 1px solid rgba(201,168,76,0.35);
+    pointer-events: none;
+  }
+
+  /* subtle inner highlight */
+  button.calculate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ── Divider ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .div-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(201,168,76,0.18);
+  }
+
+  .div-label {
+    font-family: 'Cinzel', serif;
+    font-size: 8.5px;
+    letter-spacing: 0.35em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ── Results ── */
+  .results {
+    display: none;
+    flex-direction: column;
+    gap: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .results.visible { display: flex; }
+
+  .result-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.5rem 1.75rem;
+    border-left: 3px solid transparent;
+    border-image: var(--gold-gradient) 1;
+    background: rgba(201,168,76,0.04);
+  }
+
+  .result-label {
+    font-family: 'Cinzel', serif;
+    font-size: 8.5px;
+    letter-spacing: 0.3em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+
+  .result-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--parchment);
+    letter-spacing: 0.02em;
+  }
+
+  .result-value .unit {
+    font-size: 0.55em;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--text-muted);
+    margin-left: 0.1em;
+  }
+
+  .result-subtext {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+
+  /* ── Error ── */
+  .error-msg {
+    display: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: #C47A5A;
+    text-align: center;
+    padding: 0.5rem 0 1rem;
+  }
+  .error-msg.visible { display: block; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    animation: fadeUp 1s 0.4s ease both;
+  }
+
+  .footer-line {
+    width: 50px;
+    height: 1px;
+    background: rgba(201,168,76,0.18);
+  }
+
+  .footer-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: rgba(138,127,110,0.45);
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 500px) {
+    .dates-row { grid-template-columns: 1fr; gap: 1.2rem; }
+    .to-arrow { display: none; }
+    .card { padding: 1.8rem 1.5rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="header">
+    <p class="site-label">A Measurement of Time</p>
+    <div class="header-ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-diamond-sm"></div>
+      <div class="ornament-diamond"></div>
+      <div class="ornament-diamond-sm"></div>
+      <div class="ornament-line right"></div>
+    </div>
+    <h1>The Interval</h1>
+    <p class="subtitle">Reckon the distance between two moments</p>
+  </header>
+
+  <div class="card">
+    <!-- Four corner brackets as real elements -->
+    <span class="corner tl" aria-hidden="true"></span>
+    <span class="corner tr" aria-hidden="true"></span>
+    <span class="corner bl" aria-hidden="true"></span>
+    <span class="corner br" aria-hidden="true"></span>
+
+    <div class="dates-row">
+      <div class="field">
+        <label for="start">Departure date</label>
+        <input type="date" id="start">
+      </div>
+      <div class="to-arrow">→</div>
+      <div class="field">
+        <label for="end">Arrival date</label>
+        <input type="date" id="end">
+      </div>
+    </div>
+
+    <div class="btn-wrap">
+      <button class="calculate" onclick="calculate()">Calculate the Interval</button>
+    </div>
+
+    <p class="error-msg" id="error"></p>
+
+    <div class="section-divider" id="divider" style="display:none">
+      <div class="div-line"></div>
+      <div class="div-label">The reckoning</div>
+      <div class="div-line"></div>
+    </div>
+
+    <div class="results" id="results">
+
+      <div class="result-block">
+        <div class="result-label">Expressed in weeks &amp; days</div>
+        <div class="result-value" id="weeks-display"></div>
+        <div class="result-subtext" id="weeks-sub"></div>
+      </div>
+
+      <div class="result-block">
+        <div class="result-label">Total days elapsed</div>
+        <div class="result-value" id="days-display"></div>
+        <div class="result-subtext" id="days-sub"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-line"></div>
+    <p class="footer-text">Time, measured precisely</p>
+    <div class="footer-line"></div>
+  </footer>
+
+</div>
+
+<script>
+  function plural(n, word) {
+    return n + ' ' + word + (n === 1 ? '' : 's');
+  }
+
+  function formatDate(d) {
+    return d.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  }
+
+  function calculate() {
+    const startVal  = document.getElementById('start').value;
+    const endVal    = document.getElementById('end').value;
+    const errorEl   = document.getElementById('error');
+    const resultsEl = document.getElementById('results');
+    const dividerEl = document.getElementById('divider');
+
+    errorEl.classList.remove('visible');
+    resultsEl.classList.remove('visible');
+    dividerEl.style.display = 'none';
+
+    if (!startVal || !endVal) {
+      errorEl.textContent = 'Please select both a departure and an arrival date.';
+      errorEl.classList.add('visible');
+      return;
+    }
+
+    const start  = new Date(startVal + 'T00:00:00');
+    const end    = new Date(endVal   + 'T00:00:00');
+    const diffMs = end - start;
+
+    if (diffMs < 0) {
+      errorEl.textContent = 'The arrival date must follow the departure date.';
+      errorEl.classList.add('visible');
+      return;
+    }
+
+    const totalDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+    const weeks     = Math.floor(totalDays / 7);
+    const days      = totalDays % 7;
+
+    let weeksStr = '';
+    if (weeks === 0 && days === 0) {
+      weeksStr = 'No interval — the same day';
+    } else if (weeks === 0) {
+      weeksStr = plural(days, 'day');
+    } else if (days === 0) {
+      weeksStr = plural(weeks, 'week') + ' exactly';
+    } else {
+      weeksStr = plural(weeks, 'week') + ', ' + plural(days, 'day');
+    }
+
+    document.getElementById('weeks-display').textContent = weeksStr;
+    document.getElementById('weeks-sub').textContent =
+      'From ' + formatDate(start) + ' onward.';
+
+    document.getElementById('days-display').innerHTML =
+      totalDays === 0
+        ? 'Zero days'
+        : '<span>' + totalDays.toLocaleString() + '</span><span class="unit">day' + (totalDays === 1 ? '' : 's') + '</span>';
+
+    const hours = totalDays * 24;
+    document.getElementById('days-sub').textContent =
+      'Equivalent to ' + hours.toLocaleString() + ' hours' +
+      (totalDays > 0 ? ', or ' + (totalDays * 24 * 60).toLocaleString() + ' minutes.' : '.');
+
+    dividerEl.style.display = 'flex';
+    resultsEl.classList.remove('visible');
+    void resultsEl.offsetWidth;
+    resultsEl.classList.add('visible');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+</body>
+</html>
