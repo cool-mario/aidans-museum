@@ -59,5 +59,35 @@ const projects = [
     "preview": "./assets/previews/cue-card-maker.svg",
     "description": "Turn bold phrases in your script into a stack of practice cards.",
     "style": "cues"
+  },
+  {
+    "id": "date-calculator",
+    "title": "Date Calculator",
+    "subtitle": "Find the difference between 2 dates, but in a fancy way",
+    "url": "./projects/date-calculator/index.html",
+    "thumbnail": "./assets/thumbnails/date-calculator.svg",
+    "preview": "./assets/previews/date-calculator.svg",
+    "description": "Choose two dates to see the interval in weeks, days, hours, and minutes.",
+    "style": "interval"
+  },
+  {
+    "id": "page-gauge",
+    "title": "Page Gauge",
+    "subtitle": "how many pages is 4500 characters?",
+    "url": "./projects/page-gauge/index.html",
+    "thumbnail": "./assets/thumbnails/page-gauge.svg",
+    "preview": "./assets/previews/page-gauge.svg",
+    "description": "Estimate how many pages a word or character count fills and compare different document formats.",
+    "style": "gauge"
+  },
+  {
+    "id": "force-graph-editor",
+    "title": "Force Graph Editor",
+    "subtitle": "Make a mind map that wiggles!",
+    "url": "./projects/force-graph-editor/index.html",
+    "thumbnail": "./assets/thumbnails/force-graph-editor.svg",
+    "preview": "./assets/previews/force-graph-editor.svg",
+    "description": "Connect ideas in a moving graph, adjust the forces between nodes, and save your map as a file.",
+    "style": "graph"
   }
 ];

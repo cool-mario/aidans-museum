@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="738" viewBox="0 0 1080 738" font-family="Georgia, serif" text-anchor="middle">
+  <defs>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="60" height="60">
+      <path d="M0 60H60V0" fill="none" stroke="#c9a84c" stroke-opacity=".08" stroke-width="2"/>
+    </pattern>
+    <linearGradient id="gold" x2="1" y2=".1">
+      <stop stop-color="#8a6724"/><stop offset=".28" stop-color="#c9a84c"/><stop offset=".5" stop-color="#fff0b0"/><stop offset=".72" stop-color="#c9a84c"/><stop offset="1" stop-color="#6b4f18"/>
+    </linearGradient>
+    <linearGradient id="button"><stop stop-color="#fff0b0"/><stop offset="1" stop-color="#74561a"/></linearGradient>
+    <g id="date">
+      <rect width="264" height="45" fill="#2c2820"/>
+      <path d="M0 44h264m-24-29h15v14h-15zm0 3h15m-12-5v3m9-3v3" stroke="#c9a84c" fill="none" opacity=".7"/>
+      <text x="5" y="29" text-anchor="start" font-size="20" fill="#f7f2e8">mm/dd/yyyy</text>
+    </g>
+    <path id="corner" stroke="url(#gold)" stroke-width="2" d="M0 20V0H20" fill="none"/>
+  </defs>
+  <path fill="#0e0d0b" d="M0 0h1080v738H0z"/><path fill="url(#grid)" d="M0 0h1080v738H0z"/>
+  <rect x="200" y="20" width="82" height="34" rx="6" fill="none" stroke="#8a6e30"/>
+  <text x="241" y="41" fill="#f0d98a" font-family="system-ui,sans-serif" font-size="13">← Archive</text>
+  <text x="540" y="90" font-size="10" fill="#8a6e30" letter-spacing="3.5">A MEASUREMENT OF TIME</text>
+  <path d="M420 109h80m80 0h80" stroke="url(#gold)"/>
+  <path d="M534 109l6-5 6 5-6 5zm-19 0 3-3 3 3-3 3zm44 0 3-3 3 3-3 3z" fill="url(#gold)"/>
+  <text x="540" y="186" font-size="58" letter-spacing="3.5" fill="url(#gold)" textLength="432" lengthAdjust="spacingAndGlyphs">THE INTERVAL</text>
+  <text x="540" y="228" font-size="18" font-style="italic" fill="#8a7f6e">Reckon the distance between two moments</text>
+  <rect x="200" y="281" width="680" height="279" stroke="#493923" fill="#1a1712"/>
+  <use href="#corner" x="204" y="285"/><use href="#corner" transform="translate(876 285) scale(-1 1)"/>
+  <use href="#corner" transform="translate(204 556) scale(1 -1)"/><use href="#corner" transform="translate(876 556) scale(-1 -1)"/>
+  <g text-anchor="start" fill="#8a6e30" letter-spacing="2.7" font-size="9">
+    <text x="241" y="331">DEPARTURE DATE</text><text x="575" y="331">ARRIVAL DATE</text>
+  </g>
+  <use href="#date" x="241" y="342"/><use href="#date" x="575" y="342"/>
+  <text x="540" y="370" fill="#8a6e30" font-size="27">→</text>
+  <rect x="377" y="423" width="326" height="51" stroke="#735925" fill="none"/>
+  <rect x="381" y="427" width="318" height="43" fill="url(#button)"/>
+  <text x="540" y="452" fill="#1a1200" font-size="11" letter-spacing="3.3">CALCULATE THE INTERVAL</text>
+  <path d="M410 616h50m160 0h50" stroke="#3a2e19"/>
+  <text x="540" y="621" font-size="13" font-style="italic" fill="#584e40">Time, measured precisely</text>
+</svg>

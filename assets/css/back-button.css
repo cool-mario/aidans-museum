@@ -26,3 +26,11 @@ header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
   .header-inner .header-text { flex:1 1 180px }
   .desk > header .archive-link { position:static; display:flex; width:fit-content; margin-bottom:12px }
 }
+
+.interval-heading { position:relative; width:100% }
+.interval-heading .archive-link { position:absolute; left:0; top:20px; color:var(--gold-light); border-color:var(--gold-dim) }
+.gauge-heading .archive-link { position:absolute; left:35px; top:14px; color:var(--cyan) }
+.graph-heading .archive-link { position:fixed; top:18px; left:18px; z-index:101; background:var(--surf) }
+@media (max-width:720px) {
+  .graph-heading .archive-link { top:12px; left:12px }
+}

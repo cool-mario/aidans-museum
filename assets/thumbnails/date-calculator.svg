@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410">
+  <defs>
+    <pattern id="ink" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+      <circle cx="2" cy="2" r="1.55" fill="#350f2a"/>
+    </pattern>
+    <pattern id="lines" width="5" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0v6" stroke="#a77c48" stroke-width="2"/>
+    </pattern>
+    <path id="glint" d="M0-22Q1-2 14 0Q1 2 0 22Q-2 2-14 0Q-2-2 0-22" fill="#ffdb85"/>
+    <g id="loop" stroke="#51272b">
+      <ellipse cy="13" rx="9" ry="6" fill="#531525"/>
+      <path d="M-3 13q-6-37 4-37q9 0 7 19" fill="none" stroke-width="11"/>
+      <path d="M-3 13q-6-37 4-37q9 0 7 19" fill="none" stroke-width="7" stroke="#deb15b"/>
+      <path d="M-5 6q-3-27 5-28" stroke="#fff5bb" stroke-width="2" fill="none"/>
+    </g>
+    <g id="leaf">
+      <path fill="#391323" d="M4 0l193 7 4 222-198-4z"/>
+      <path fill="#cfaa77" stroke="#552637" stroke-width="3" d="M-5 4h195l4 215-199-5z"/>
+      <path fill="url(#lines)" d="M-5 4h195l4 215-199-5z"/>
+      <path fill="#fff1d1" d="M-3 1L188 0l-1 203-53 2-7-2-7 2-122-2z"/>
+      <path fill="#c74634" d="M-4 0l192-1v64L-3 61z"/>
+      <path fill="url(#ink)" opacity=".34" d="M-3 1h190v60H-2z"/>
+      <path stroke="#883233" stroke-width="3" d="M-2 63h189"/>
+      <path stroke="#ad825b" fill="none" d="M7 70h172v124H6Z"/>
+      <use href="#loop" x="30"/><use href="#loop" x="95"/><use href="#loop" x="158"/>
+    </g>
+  </defs>
+  <path fill="#862a3b" d="M0 0h600v410H0z"/>
+  <path fill="url(#ink)" opacity=".52" d="M0 0h600v410H0z"/>
+  <g stroke="#efa85b" fill="none"><path d="M15 16h570v378H15zM21 21h558v368H21z"/>
+    <path stroke-width="3" d="M46 16Q44 45 15 47m538-31q2 28 32 31M15 362q28 2 31 32m508 0q3-27 31-31"/>
+    <path stroke-dasharray="5 7" stroke-width="3" d="M178 60Q279 3 394 92M433 344Q304 414 185 320"/>
+  </g>
+  <g text-anchor="middle" font-family="Georgia,serif" font-weight="bold">
+    <g transform="translate(43 101) rotate(-11)"><use href="#leaf"/>
+      <text x="95" y="51" fill="#fff3cd" letter-spacing="5" font-size="33">MAY</text>
+      <text x="90" y="177" fill="#391c26" font-size="131">7</text>
+    </g>
+    <g transform="translate(377 93) rotate(10)"><use href="#leaf"/>
+      <text x="94" y="51" fill="#fff3cd" letter-spacing="4" font-size="32">JUN</text>
+      <text x="92" y="172" fill="#391c26" font-size="112" letter-spacing="-6">21</text>
+    </g>
+  </g>
+  <g transform="translate(293 212) rotate(7)" stroke="#421924" stroke-linejoin="round">
+    <path d="M-61-102H63V108H-61Z" fill="#361524" opacity=".45" stroke="none"/>
+    <path d="M-55-100V100M55-100V100" stroke-width="16"/>
+    <path d="M-55-100V100M55-100V100" stroke="#d19740" stroke-width="10"/>
+    <path d="M-58-100V100M52-100V100" stroke="#ffe4a0" stroke-width="3"/>
+    <path fill="#fae6b5" stroke-width="4" d="M-43-89C-45-30-5-11-5 0S-44 28-43 89H43C43 25 6 13 6 0S44-30 43-89Z"/>
+    <path fill="#ba6a23" stroke="none" d="M-35-56Q-31-36 0-8Q22-26 34-56Q7-46-35-56M-38 84Q-31 62 0 52Q28 65 39 84Z"/>
+    <path stroke="#bf772f" stroke-width="3" stroke-dasharray="3 4" d="M0-10V55"/>
+    <path fill="none" stroke="#fffdf0" stroke-width="5" d="M-32-79Q-34-49-16-35M-33 59Q-32 42-20 30"/>
+    <path fill="#edb754" stroke-width="4" d="M-69-105H69V-88H-69ZM-69 88H69V105H-69Z"/>
+    <path stroke="#fff1a3" stroke-width="4" d="M-65-100H62M-64 93H61"/>
+  </g>
+  <use href="#glint" x="350" y="62"/><use href="#glint" x="100" y="349"/>
+  <use href="#glint" x="539" y="75"/><use href="#glint" transform="translate(508 359) scale(.7)"/>
+</svg>

@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Gauge — see what a word or character count actually looks like</title>
+<meta name="description" content="Turn a word or character count into an actual page count, formatted and scaled like the real thing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --bg:#122740;
+    --bg-deep:#0d1e30;
+    --grid-line:rgba(255,255,255,0.045);
+    --panel:#1b3854;
+    --panel-hi:#234867;
+    --panel-border:rgba(255,255,255,0.10);
+    --paper:#faf7ee;
+    --paper-ink:#26221d;
+    --ink:#e9f2fa;
+    --ink-dim:#93accb;
+    --ink-dimmer:#5f7690;
+    --accent:#e8a93b;
+    --accent-ink:#2a1c04;
+    --cyan:#6fc6e8;
+    --font-display:'Space Grotesk', system-ui, sans-serif;
+    --font-body:'Source Serif 4', Georgia, serif;
+    --font-mono:'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  /* The [hidden] attribute must always win over any component's own `display`
+     declaration - otherwise elements styled with display:flex/grid stay visible
+     even when hidden is set, since both selectors share the same specificity. */
+  [hidden]{ display:none !important; }
+
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(ellipse 60% 40% at 18% -8%, rgba(111,198,232,0.10), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 100% 10%, rgba(232,169,59,0.06), transparent 60%),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: auto, auto, 42px 42px, 42px 42px;
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    min-height:100vh;
+  }
+
+  *:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:2px; }
+
+  @media (prefers-reduced-motion: no-preference){
+    .page-scale-wrap{ transition: transform .25s ease, opacity .25s ease, left .25s ease, top .25s ease; }
+    .format-btn, .unit-btn, .preset-btn, .toggle-pill{ transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease; }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+    .page-scale-wrap{ animation: fadeUp .3s ease both; }
+  }
+
+  a{ color:var(--cyan); }
+
+  /* ---------- layout shell ---------- */
+  header{
+    position:relative;
+    max-width:1100px;
+    margin:0 auto;
+    padding:56px 28px 34px;
+    text-align:center;
+  }
+  .crop{ position:absolute; width:22px; height:22px; opacity:.45; }
+  .crop-tl{ top:20px; left:20px; border-top:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .crop-tr{ top:20px; right:20px; border-top:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  .crop-bl{ bottom:20px; left:20px; border-bottom:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .crop-br{ bottom:20px; right:20px; border-bottom:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin:0 0 14px;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(2.1rem, 5vw, 3.2rem);
+    letter-spacing:-0.01em;
+    margin:0 0 12px;
+  }
+  .tagline{
+    max-width:560px;
+    margin:0 auto;
+    color:var(--ink-dim);
+    font-size:1.05rem;
+  }
+
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 20px 60px;
+    display:grid;
+    grid-template-columns: minmax(0,1fr);
+    gap:22px;
+  }
+  @media (min-width: 940px){
+    main{ grid-template-columns: 400px minmax(0,1fr); align-items:start; }
+  }
+
+  .controls{ display:flex; flex-direction:column; gap:18px; }
+  .output{ display:flex; flex-direction:column; gap:18px; }
+  @media (min-width: 940px){
+    .output{ position:sticky; top:20px; }
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:20px 20px 22px;
+  }
+  .panel > label, .panel > .label-row{
+    display:block;
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:.8rem;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  .hint{
+    display:block;
+    font-family:var(--font-body);
+    font-weight:400;
+    text-transform:none;
+    letter-spacing:0;
+    font-size:.8rem;
+    color:var(--ink-dimmer);
+    margin-top:2px;
+  }
+
+  /* ---------- count input ---------- */
+  .count-input-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  #countInput{
+    flex:1 1 140px;
+    min-width:0;
+    font-family:var(--font-mono);
+    font-size:1.4rem;
+    font-weight:600;
+    color:var(--ink);
+    background:var(--bg-deep);
+    border:1px solid var(--panel-border);
+    border-radius:8px;
+    padding:10px 12px;
+  }
+  #countInput::-webkit-outer-spin-button,
+  #countInput::-webkit-inner-spin-button{ opacity:0.6; }
+
+  .unit-toggle{
+    display:flex;
+    border:1px solid var(--panel-border);
+    border-radius:8px;
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+  .unit-btn{
+    font-family:var(--font-mono);
+    font-size:.85rem;
+    padding:0 16px;
+    border:none;
+    background:transparent;
+    color:var(--ink-dim);
+    cursor:pointer;
+  }
+  .unit-btn.active{ background:var(--accent); color:var(--accent-ink); font-weight:600; }
+
+  .spaces-toggle{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:14px;
+    font-family:var(--font-mono);
+    font-size:.82rem;
+    color:var(--ink-dim);
+  }
+  .toggle-pill{
+    font-family:var(--font-mono);
+    font-size:.8rem;
+    background:var(--bg-deep);
+    color:var(--ink);
+    border:1px solid var(--panel-border);
+    border-radius:20px;
+    padding:5px 14px;
+    cursor:pointer;
+  }
+  .toggle-pill[data-state="with"]{ border-color:var(--cyan); color:var(--cyan); }
+  .toggle-pill[data-state="without"]{ border-color:var(--accent); color:var(--accent); }
+
+  /* ---------- format grid ---------- */
+  .format-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .format-btn{
+    text-align:left;
+    background:var(--bg-deep);
+    border:1px solid var(--panel-border);
+    border-radius:8px;
+    padding:10px 12px;
+    cursor:pointer;
+    color:var(--ink);
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:.88rem;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .format-btn span{
+    font-family:var(--font-body);
+    font-weight:400;
+    font-size:.72rem;
+    color:var(--ink-dimmer);
+    line-height:1.3;
+  }
+  .format-btn.active{ border-color:var(--accent); background:rgba(232,169,59,0.10); }
+  .format-btn.active span{ color:var(--ink-dim); }
+
+  .custom-controls{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px dashed var(--panel-border);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px 14px;
+  }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    color:var(--ink-dim);
+    letter-spacing:.03em;
+  }
+  .field select, .field input[type="range"]{ width:100%; }
+  .field select{
+    background:var(--bg-deep);
+    color:var(--ink);
+    border:1px solid var(--panel-border);
+    border-radius:6px;
+    padding:7px 8px;
+    font-family:var(--font-body);
+    font-size:.85rem;
+  }
+  .field .field-value{ font-family:var(--font-mono); font-size:.78rem; color:var(--accent); }
+  input[type="range"]{ accent-color:var(--accent); }
+
+  /* ---------- word length ---------- */
+  .wordlen-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .preset-btn{
+    background:var(--bg-deep);
+    border:1px solid var(--panel-border);
+    border-radius:20px;
+    padding:7px 13px;
+    cursor:pointer;
+    color:var(--ink-dim);
+    font-family:var(--font-body);
+    font-size:.8rem;
+    line-height:1.25;
+    text-align:left;
+  }
+  .preset-btn b{ display:block; font-family:var(--font-display); font-weight:600; font-size:.8rem; color:var(--ink); }
+  .preset-btn.active{ border-color:var(--cyan); background:rgba(111,198,232,0.10); }
+  .preset-btn.active b{ color:var(--cyan); }
+
+  .wordlen-slider-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  #wordLenSlider{ flex:1; }
+  #wordLenValue{
+    font-family:var(--font-mono);
+    font-size:.85rem;
+    color:var(--accent);
+    white-space:nowrap;
+    min-width:112px;
+    text-align:right;
+  }
+
+  /* ---------- readout ---------- */
+  .readout{ text-align:left; }
+  .readout-line{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .readout-label{ font-family:var(--font-display); font-size:1.4rem; color:var(--ink-dim); }
+  .readout-number{
+    font-family:var(--font-mono);
+    font-weight:600;
+    font-size:clamp(2.6rem, 7vw, 3.6rem);
+    color:var(--accent);
+    line-height:1;
+  }
+  .readout-unit{ font-family:var(--font-display); font-size:1.2rem; color:var(--ink-dim); }
+
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(140px,1fr));
+    gap:14px;
+    margin-top:20px;
+    padding-top:18px;
+    border-top:1px solid var(--panel-border);
+  }
+  .stat-row div{ display:flex; flex-direction:column; gap:3px; }
+  .stat-row span{ font-family:var(--font-mono); font-size:1.15rem; font-weight:600; color:var(--ink); }
+  .stat-row label{ font-family:var(--font-body); font-size:.74rem; color:var(--ink-dimmer); }
+
+  .disclaimer{
+    margin:16px 0 0;
+    font-size:.78rem;
+    color:var(--ink-dimmer);
+    font-style:italic;
+  }
+
+  /* ---------- page preview ---------- */
+  .preview-wrap{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:26px 20px 22px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+  }
+  .stack-frame{ position:relative; border-radius:8px; }
+  .stack-frame.clickable{ cursor:pointer; }
+  .stack-frame.clickable:hover .page-scale-wrap .page{ box-shadow:0 12px 30px rgba(0,0,0,0.42), 0 2px 6px rgba(0,0,0,0.3); }
+
+  .page-stack{
+    position:relative;
+    display:block;
+    overflow-x:auto;
+    overflow-y:visible;
+    max-width:100%;
+    padding:6px;
+  }
+  .page-stack.expanded{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:18px;
+  }
+  .page-scale-wrap{
+    top:0; left:0;
+  }
+  .page{
+    background:var(--paper);
+    color:var(--paper-ink);
+    box-shadow:0 10px 26px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.25);
+    transform-origin: top left;
+    overflow:hidden;
+  }
+  .page-content p{
+    margin:0;
+    text-indent:0.5in;
+    text-align:left;
+  }
+  .page-content .empty-hint{ text-indent:0; color:#9a9488; font-style:italic; }
+  .page-chrome{ position:absolute; inset:0; pointer-events:none; }
+  .margin-box{ position:absolute; border:1px dashed rgba(47,111,138,0.45); }
+  .ruler-tag{
+    position:absolute;
+    font-family:var(--font-mono);
+    font-weight:600;
+    font-size:9.5px;
+    color:#2f6f8a;
+    background:rgba(255,255,255,0.92);
+    padding:2px 5px;
+    border:1px solid rgba(47,111,138,.4);
+    border-radius:3px;
+    white-space:nowrap;
+  }
+  .page-num{
+    position:absolute;
+    right:8px; bottom:6px;
+    font-family:var(--font-mono);
+    font-size:9px;
+    color:rgba(38,34,29,0.4);
+  }
+
+  .stack-hint{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.02em;
+    color:var(--ink-dimmer);
+    min-height:14px;
+    margin:0;
+  }
+
+  .more-badge{
+    font-family:var(--font-mono);
+    font-size:.8rem;
+    color:var(--bg-deep);
+    background:var(--accent);
+    padding:5px 12px;
+    border-radius:20px;
+    font-weight:600;
+  }
+  .empty-state{
+    font-family:var(--font-body);
+    color:var(--ink-dimmer);
+    font-style:italic;
+    font-size:.9rem;
+    text-align:center;
+    padding:40px 20px;
+    border:1px dashed var(--panel-border);
+    border-radius:8px;
+    width:100%;
+  }
+
+  footer{
+    max-width:1100px;
+    margin:0 auto;
+    padding:20px 28px 60px;
+    position:relative;
+    color:var(--ink-dimmer);
+    font-size:.82rem;
+    text-align:center;
+  }
+  footer p{ max-width:640px; margin:0 auto; }
+
+  .stack-frame { max-width:100%; }
+  .unit-btn { min-height:38px; }
+  @media (max-width:420px) {
+    .format-grid, .custom-controls { grid-template-columns:minmax(0,1fr); }
+    .wordlen-slider-row { flex-wrap:wrap; }
+    .unit-toggle { width:100%; }
+    .unit-btn { flex:1; padding-inline:6px; }
+    .preview-wrap { padding-inline:8px; }
+    .field select { max-width:100%; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+
+  #measureSandbox{
+    position:absolute;
+    left:-99999px;
+    top:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+</style>
+<link rel="stylesheet" href="../../assets/css/back-button.css">
+</head>
+<body>
+
+<header class="gauge-heading">
+  <div class="crop crop-tl"></div>
+  <div class="crop crop-tr"></div>
+  <a class="archive-link" href="../../index.html" aria-label="Back to archive">← Archive</a>
+  <p class="eyebrow">A measuring instrument for text</p>
+  <h1>Page Gauge</h1>
+  <p class="tagline">Give it a word count or a character count. It'll flow real, formatted text into actual pages so you can see — not guess — how much that is.</p>
+</header>
+
+<main>
+  <section class="controls" aria-label="Input controls">
+
+    <div class="panel">
+      <label for="countInput">How much text?</label>
+      <div class="count-input-row">
+        <input type="number" id="countInput" value="1000" min="0" inputmode="numeric" aria-label="Amount">
+        <div class="unit-toggle" role="group" aria-label="Unit">
+          <button type="button" class="unit-btn active" data-unit="words" aria-pressed="true">words</button>
+          <button type="button" class="unit-btn" data-unit="characters" aria-pressed="false">characters</button>
+        </div>
+      </div>
+      <div id="spacesToggleWrap" class="spaces-toggle" hidden>
+        <span>Counting</span>
+        <button type="button" id="spacesToggle" class="toggle-pill" data-state="with" aria-pressed="true">with spaces</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="label-row">Format</span>
+      <div class="format-grid" role="group" aria-label="Format">
+        <button type="button" class="format-btn active" data-format="mla" aria-pressed="true">MLA<span>Double-spaced · Times New Roman 12pt · 1&quot; margins</span></button>
+        <button type="button" class="format-btn" data-format="apa" aria-pressed="false">APA<span>Double-spaced · Times New Roman 12pt · 1&quot; margins</span></button>
+        <button type="button" class="format-btn" data-format="single" aria-pressed="false">Single-spaced<span>Times New Roman 12pt · 1&quot; margins</span></button>
+        <button type="button" class="format-btn" data-format="custom" aria-pressed="false">Custom<span>Set your own font, size, spacing, margins</span></button>
+      </div>
+
+      <div id="customControls" class="custom-controls" hidden>
+        <div class="field">
+          <label for="customFont">Font</label>
+          <select id="customFont">
+            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="Calibri, Carlito, 'Segoe UI', sans-serif">Calibri</option>
+            <option value="'Courier New', Courier, monospace">Courier New</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="customSpacing">Line spacing</label>
+          <select id="customSpacing">
+            <option value="1.15">Single</option>
+            <option value="1.5">1.5 lines</option>
+            <option value="2" selected>Double</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="customSize">Font size — <span class="field-value" id="customSizeValue">12 pt</span></label>
+          <input type="range" id="customSize" min="8" max="16" step="1" value="12">
+        </div>
+        <div class="field">
+          <label for="customMargin">Margins — <span class="field-value" id="customMarginValue">1.0&quot;</span></label>
+          <input type="range" id="customMargin" min="0.5" max="2" step="0.1" value="1">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="label-row">Average word length <span class="hint">Used to estimate the other unit — depends on context.</span></span>
+      <div class="wordlen-grid" role="group" aria-label="Average word length preset">
+        <button type="button" class="preset-btn" data-value="4.0" data-preset="conversational"><b>Conversational</b>3.5–4.5 chars</button>
+        <button type="button" class="preset-btn active" data-value="4.9" data-preset="news"><b>News &amp; General</b>4.7–5.1 chars</button>
+        <button type="button" class="preset-btn" data-value="5.75" data-preset="academic"><b>Academic &amp; Technical</b>5.0–6.5 chars</button>
+      </div>
+      <div class="wordlen-slider-row">
+        <input type="range" id="wordLenSlider" min="3" max="8" step="0.1" value="4.9" aria-label="Average characters per word">
+        <span id="wordLenValue" class="mono">4.9 chars/word</span>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="output" aria-label="Results">
+
+    <div class="panel readout">
+      <div class="readout-line" aria-live="polite">
+        <span class="readout-label">≈</span>
+        <span id="pageCount" class="readout-number">4</span>
+        <span class="readout-unit" id="pageCountUnit">pages</span>
+      </div>
+      <div class="stat-row">
+        <div><span id="statWords">1,000</span><label>words</label></div>
+        <div><span id="statCharsSpaces">5,899</span><label>characters (with spaces)</label></div>
+        <div><span id="statCharsNoSpaces">4,900</span><label>characters (no spaces)</label></div>
+      </div>
+      <p class="disclaimer">Estimate only — doesn't include a title page, header, or works-cited page.</p>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="stack-frame" id="stackFrame">
+        <div id="pageStack" class="page-stack"></div>
+      </div>
+      <p id="stackHint" class="stack-hint"></p>
+      <div id="moreBadge" class="more-badge" hidden></div>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <div class="crop crop-bl"></div>
+  <div class="crop crop-br"></div>
+  <p>How this works: placeholder text is flowed, page by page, at your chosen font, size, spacing, and margins into US Letter (8.5 × 11") pages — real pagination, not a formula. Very long documents extrapolate past the first few pages. Real essays vary with headings, quotes, and images, so treat the number as a close estimate, not a guarantee.</p>
+</footer>
+
+<div id="measureSandbox" aria-hidden="true"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------- word bank for placeholder text ----------
+  var FILLER = ["the","of","and","a","to","in","is","you","that","it","he","was","for","on","are","with",
+    "as","his","they","at","be","this","have","from","or","one","had","word","but","what","some","we",
+    "can","out","other","were","all","there","when","up","use","your","how","said","an","each","she","which",
+    "do","their","time","if","will","way","about","many","then","them","would","write","like","so","these",
+    "her","long","make","thing","see","him","two","has","look","more","day","could","go","come","did","number",
+    "sound","no","most","people","over","know","water","than","call","first","who","may","down","side","been",
+    "now","find","any","new","work","part","take","get","place","made","live","where","after","back","little",
+    "only","round","man","year","came","show","every","good","give","under","name","very","through","just","form",
+    "great","think","say","help","low","line","differ","turn","cause","much","mean","before","move","right","old",
+    "too","same","tell","does","set","three","want","air","well","also","play","small","end","put","home","read",
+    "hand","large","spell","add","even","land","here","must","big","high","such","follow","act","why","ask","men",
+    "change","went","light","kind","off","need","house","picture","try","again","point","world","school","grow",
+    "study","still","learn","plant","cover","food","sun","four","between","state","keep","eye","never","last",
+    "door","during","hundred","five","remember","step","early","hold","west","ground","interest","reach","fast"];
+
+  var TOKEN_POOL_CAP = 12000;   // max filler words generated for pagination purposes
+  var DISPLAY_PAGE_CAP = 6;     // real pages we compute + are willing to show
+  var TARGET_PAGE_W = 280;      // px, visual width of the front page thumbnail
+  var PX_PER_IN = 96;
+  var STACK_OFFSET = 9;         // px offset per stacked page
+
+  // ---------- state ----------
+  var state = {
+    unit: 'words',
+    includeSpaces: true,
+    format: 'mla',
+    avgWordLen: 4.9,
+    custom: { font: "'Times New Roman', Times, serif", size: 12, spacing: 2, margin: 1.0 }
+  };
+  var viewMode = 'stack'; // 'stack' | 'expanded'
+  var lastRenderData = null; // { totalPages, chunks: [tokenArray, ...], fmt }
+
+  // ---------- element refs ----------
+  var countInput = document.getElementById('countInput');
+  var unitBtns = document.querySelectorAll('.unit-btn');
+  var spacesToggleWrap = document.getElementById('spacesToggleWrap');
+  var spacesToggle = document.getElementById('spacesToggle');
+  var formatBtns = document.querySelectorAll('.format-btn');
+  var customControls = document.getElementById('customControls');
+  var customFont = document.getElementById('customFont');
+  var customSpacing = document.getElementById('customSpacing');
+  var customSize = document.getElementById('customSize');
+  var customSizeValue = document.getElementById('customSizeValue');
+  var customMargin = document.getElementById('customMargin');
+  var customMarginValue = document.getElementById('customMarginValue');
+  var presetBtns = document.querySelectorAll('.preset-btn');
+  var wordLenSlider = document.getElementById('wordLenSlider');
+  var wordLenValue = document.getElementById('wordLenValue');
+  var pageCountEl = document.getElementById('pageCount');
+  var pageCountUnitEl = document.getElementById('pageCountUnit');
+  var statWords = document.getElementById('statWords');
+  var statCharsSpaces = document.getElementById('statCharsSpaces');
+  var statCharsNoSpaces = document.getElementById('statCharsNoSpaces');
+  var pageStack = document.getElementById('pageStack');
+  var stackFrame = document.getElementById('stackFrame');
+  var stackHint = document.getElementById('stackHint');
+  var moreBadge = document.getElementById('moreBadge');
+  var measureSandbox = document.getElementById('measureSandbox');
+
+  // ---------- helpers ----------
+  function debounce(fn, ms){
+    var t;
+    return function(){
+      var args = arguments;
+      clearTimeout(t);
+      t = setTimeout(function(){ fn.apply(null, args); }, ms);
+    };
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function fmtInt(n){
+    return Math.round(n).toLocaleString('en-US');
+  }
+
+  function pickWord(){
+    return FILLER[Math.floor(Math.random() * FILLER.length)];
+  }
+
+  // Builds a plain-text placeholder passage of exactly nWords words, with
+  // sentence punctuation and paragraph breaks (marked as blank lines).
+  function buildFillerText(nWords){
+    if(nWords <= 0) return '';
+    var words = [];
+    var sinceSentence = 0;
+    var sentenceTarget = 9 + Math.floor(Math.random()*8);
+    var capNext = true;
+    for(var i=0;i<nWords;i++){
+      var w = pickWord();
+      if(capNext){ w = w.charAt(0).toUpperCase() + w.slice(1); capNext = false; }
+      sinceSentence++;
+      var isLast = (i === nWords-1);
+      if(sinceSentence >= sentenceTarget || isLast){
+        w += '.';
+        sinceSentence = 0;
+        sentenceTarget = 9 + Math.floor(Math.random()*8);
+        capNext = true;
+      } else if(sinceSentence === Math.floor(sentenceTarget/2) && Math.random() < 0.35){
+        w += ',';
+      }
+      words.push(w);
+    }
+    var paras = [[]];
+    var paraTarget = 70 + Math.floor(Math.random()*60);
+    var paraCount = 0;
+    for(var j=0;j<words.length;j++){
+      paras[paras.length-1].push(words[j]);
+      paraCount++;
+      if(words[j].charAt(words[j].length-1) === '.' && paraCount >= paraTarget && j < words.length-1){
+        paras.push([]);
+        paraCount = 0;
+        paraTarget = 70 + Math.floor(Math.random()*60);
+      }
+    }
+    return paras.filter(function(p){ return p.length; }).map(function(p){ return p.join(' '); }).join('\n\n');
+  }
+
+  // Turns filler text into a flat token stream: word tokens plus paragraph-break
+  // markers, so we can binary-search "how many tokens fit on one page".
+  function tokenize(text){
+    var segments = text.split('\n\n');
+    var tokens = [];
+    segments.forEach(function(seg, i){
+      if(i > 0) tokens.push({ brk: true });
+      seg.split(/\s+/).filter(Boolean).forEach(function(w){ tokens.push({ w: w }); });
+    });
+    return tokens;
+  }
+
+  function renderTokensToParas(tokens){
+    var paras = [[]];
+    tokens.forEach(function(t){
+      if(t.brk){ paras.push([]); } else { paras[paras.length-1].push(t.w); }
+    });
+    return paras.filter(function(p){ return p.length; }).map(function(p){
+      return '<p>' + escapeHtml(p.join(' ')) + '</p>';
+    }).join('');
+  }
+
+  function getFormatParams(){
+    switch(state.format){
+      case 'mla':
+        return { font: "'Times New Roman', Times, serif", sizePt: 12, spacing: 2, marginIn: 1.0 };
+      case 'apa':
+        return { font: "'Times New Roman', Times, serif", sizePt: 12, spacing: 2, marginIn: 1.0 };
+      case 'single':
+        return { font: "'Times New Roman', Times, serif", sizePt: 12, spacing: 1.15, marginIn: 1.0 };
+      default:
+        return { font: state.custom.font, sizePt: state.custom.size, spacing: state.custom.spacing, marginIn: state.custom.margin };
+    }
+  }
+
+  // Measures the rendered height (px) of a token slice at the given format,
+  // using the same .page-content styling the real preview pages use.
+  function measureTokensHeight(tokens, fmt, widthPx){
+    measureSandbox.innerHTML = '';
+    var div = document.createElement('div');
+    div.className = 'page-content';
+    div.style.width = widthPx + 'px';
+    div.style.fontFamily = fmt.font;
+    div.style.fontSize = (fmt.sizePt * 4/3) + 'px';
+    div.style.lineHeight = fmt.spacing;
+    div.innerHTML = renderTokensToParas(tokens);
+    measureSandbox.appendChild(div);
+    return div.scrollHeight;
+  }
+
+  // Binary search: starting at startIdx, find the largest end index such that
+  // tokens[startIdx:end] still fits within one page's content box. This is
+  // real pagination, page by page - not an even split of the total.
+  function fitPage(tokens, startIdx, fmt, contentWpx, contentHpx){
+    if(startIdx >= tokens.length) return startIdx;
+    var lo = startIdx + 1, hi = tokens.length, lastGood = startIdx;
+    while(lo <= hi){
+      var mid = Math.floor((lo + hi) / 2);
+      var h = measureTokensHeight(tokens.slice(startIdx, mid), fmt, contentWpx);
+      if(h <= contentHpx){ lastGood = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    if(lastGood === startIdx) lastGood = Math.min(tokens.length, startIdx + 1); // guarantee progress
+    return lastGood;
+  }
+
+  // Real, sequential pagination for up to DISPLAY_PAGE_CAP pages. If the
+  // requested word count needs more pages than that, the remaining page
+  // count is extrapolated from the words-per-page rate we actually measured.
+  function computePagination(words, fmt){
+    var contentWpx = (8.5 - 2*fmt.marginIn) * PX_PER_IN;
+    var contentHpx = (11 - 2*fmt.marginIn) * PX_PER_IN;
+
+    if(words <= 0){
+      return { totalPages: 0, chunks: [], fmt: fmt };
+    }
+
+    var poolWords = Math.min(words, TOKEN_POOL_CAP);
+    var tokens = tokenize(buildFillerText(poolWords));
+
+    var chunks = [];
+    var idx = 0, pagesUsed = 0, wordsConsumed = 0;
+
+    while(pagesUsed < DISPLAY_PAGE_CAP && idx < tokens.length && wordsConsumed < words){
+      var end = fitPage(tokens, idx, fmt, contentWpx, contentHpx);
+      var slice = tokens.slice(idx, end);
+      chunks.push(slice);
+      wordsConsumed += slice.filter(function(t){ return !t.brk; }).length;
+      idx = end;
+      pagesUsed++;
+    }
+
+    var totalPages;
+    if(wordsConsumed >= words){
+      totalPages = pagesUsed; // exact - every requested word fit within the pages we paginated
+    } else {
+      var avgWordsPerPage = wordsConsumed / pagesUsed;
+      var remainingWords = words - wordsConsumed;
+      totalPages = pagesUsed + Math.ceil(remainingWords / avgWordsPerPage);
+    }
+
+    return { totalPages: totalPages, chunks: chunks, fmt: fmt };
+  }
+
+  function buildPageChrome(index, marginPx, scale, marginIn){
+    var chrome = document.createElement('div');
+    chrome.className = 'page-chrome';
+    var insetPx = marginPx * scale;
+
+    var box = document.createElement('div');
+    box.className = 'margin-box';
+    box.style.inset = insetPx + 'px';
+    chrome.appendChild(box);
+
+    if(index === 0){
+      var tag = document.createElement('div');
+      tag.className = 'ruler-tag';
+      tag.style.top = Math.max(4, insetPx - 16) + 'px';
+      tag.style.left = '6px';
+      tag.textContent = (Math.round(marginIn*10)/10) + '" margin';
+      chrome.appendChild(tag);
+    }
+
+    var num = document.createElement('div');
+    num.className = 'page-num';
+    num.textContent = String(index + 1);
+    chrome.appendChild(num);
+
+    return chrome;
+  }
+
+  function renderEmptyState(){
+    pageStack.style.width = '';
+    pageStack.style.height = '';
+    pageStack.classList.remove('expanded');
+    pageStack.innerHTML = '<div class="empty-state">Nothing to measure yet — enter a word or character count above.</div>';
+    moreBadge.hidden = true;
+    updateStackHint(0);
+  }
+
+  function updateStackHint(displayCount){
+    if(displayCount <= 1){
+      stackFrame.classList.remove('clickable');
+      stackFrame.removeAttribute('role');
+      stackFrame.removeAttribute('tabindex');
+      stackFrame.removeAttribute('aria-pressed');
+      stackHint.textContent = '';
+      return;
+    }
+    stackFrame.classList.add('clickable');
+    stackFrame.setAttribute('role', 'button');
+    stackFrame.setAttribute('tabindex', '0');
+    stackFrame.setAttribute('aria-pressed', viewMode === 'expanded' ? 'true' : 'false');
+    stackHint.textContent = viewMode === 'expanded'
+      ? 'Showing every page — click to collapse'
+      : 'Click to see every page';
+  }
+
+  // Lays out the already-computed pages (lastRenderData) according to the
+  // current viewMode. Never recomputes pagination - purely a re-layout.
+  function layoutPreview(){
+    if(!lastRenderData || lastRenderData.totalPages <= 0){
+      renderEmptyState();
+      return;
+    }
+
+    var chunks = lastRenderData.chunks;
+    var totalPages = lastRenderData.totalPages;
+    var fmt = lastRenderData.fmt;
+    var displayCount = chunks.length;
+
+    var available = stackFrame.parentElement.clientWidth - 18 - (displayCount-1) * STACK_OFFSET;
+    var scale = Math.min(TARGET_PAGE_W, Math.max(1, available)) / (8.5 * PX_PER_IN);
+    var fullWpx = 8.5 * PX_PER_IN, fullHpx = 11 * PX_PER_IN;
+    var frontW = fullWpx * scale, frontH = fullHpx * scale;
+    var marginPx = fmt.marginIn * PX_PER_IN;
+
+    var isExpanded = (viewMode === 'expanded' && displayCount > 1);
+
+    pageStack.innerHTML = '';
+    pageStack.classList.toggle('expanded', isExpanded);
+
+    if(!isExpanded){
+      pageStack.style.width = (frontW + (displayCount-1) * STACK_OFFSET) + 'px';
+      pageStack.style.height = (frontH + (displayCount-1) * STACK_OFFSET) + 'px';
+    } else {
+      pageStack.style.width = '';
+      pageStack.style.height = '';
+    }
+
+    for(var i = displayCount - 1; i >= 0; i--){
+      var wrapper = document.createElement('div');
+      wrapper.className = 'page-scale-wrap';
+      wrapper.style.width = frontW + 'px';
+      wrapper.style.height = frontH + 'px';
+
+      if(!isExpanded){
+        wrapper.style.position = 'absolute';
+        wrapper.style.left = (i * STACK_OFFSET) + 'px';
+        wrapper.style.top = (i * STACK_OFFSET) + 'px';
+        wrapper.style.zIndex = String(displayCount - i);
+      } else {
+        wrapper.style.position = 'relative';
+        wrapper.style.left = '';
+        wrapper.style.top = '';
+        wrapper.style.zIndex = '';
+      }
+
+      var page = document.createElement('div');
+      page.className = 'page';
+      page.style.width = fullWpx + 'px';
+      page.style.height = fullHpx + 'px';
+      page.style.padding = marginPx + 'px';
+      page.style.transform = 'scale(' + scale + ')';
+      page.style.fontFamily = fmt.font;
+      page.style.fontSize = (fmt.sizePt * 4/3) + 'px';
+      page.style.lineHeight = fmt.spacing;
+
+      var inner = document.createElement('div');
+      inner.className = 'page-content';
+      inner.innerHTML = renderTokensToParas(chunks[i]) || '<p class="empty-hint">…</p>';
+      page.appendChild(inner);
+      wrapper.appendChild(page);
+      wrapper.appendChild(buildPageChrome(i, marginPx, scale, fmt.marginIn));
+      pageStack.appendChild(wrapper);
+    }
+
+    if(totalPages > displayCount){
+      var extra = totalPages - displayCount;
+      moreBadge.hidden = false;
+      moreBadge.textContent = '+' + fmtInt(extra) + ' more page' + (extra === 1 ? '' : 's');
+    } else {
+      moreBadge.hidden = true;
+    }
+
+    updateStackHint(displayCount);
+  }
+
+  function renderStats(words, charsWithSpaces, charsNoSpaces, pages){
+    statWords.textContent = fmtInt(words);
+    statCharsSpaces.textContent = fmtInt(charsWithSpaces);
+    statCharsNoSpaces.textContent = fmtInt(charsNoSpaces);
+    pageCountEl.textContent = fmtInt(pages);
+    pageCountUnitEl.textContent = pages === 1 ? 'page' : 'pages';
+  }
+
+  // ---------- main compute ----------
+  function computeAndRender(){
+    var rawVal = Math.max(0, Math.min(5000000, parseFloat(countInput.value) || 0));
+    var avgLen = state.avgWordLen;
+    var words, charsWithSpaces, charsNoSpaces;
+
+    if(state.unit === 'words'){
+      words = Math.round(rawVal);
+      charsNoSpaces = Math.round(words * avgLen);
+      charsWithSpaces = words > 0 ? charsNoSpaces + (words - 1) : 0;
+    } else {
+      var denom = state.includeSpaces ? (avgLen + 1) : avgLen;
+      words = Math.round(rawVal / denom);
+      if(state.includeSpaces){
+        charsWithSpaces = Math.round(rawVal);
+        charsNoSpaces = Math.max(0, charsWithSpaces - Math.max(0, words - 1));
+      } else {
+        charsNoSpaces = Math.round(rawVal);
+        charsWithSpaces = charsNoSpaces + Math.max(0, words - 1);
+      }
+    }
+
+    var fmt = getFormatParams();
+    lastRenderData = computePagination(words, fmt);
+
+    renderStats(words, charsWithSpaces, charsNoSpaces, lastRenderData.totalPages);
+    layoutPreview();
+  }
+
+  var debouncedCompute = debounce(computeAndRender, 150);
+
+  // ---------- event wiring ----------
+  countInput.addEventListener('input', debouncedCompute);
+
+  unitBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      unitBtns.forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed','true');
+      state.unit = btn.dataset.unit;
+      spacesToggleWrap.hidden = (state.unit !== 'characters');
+      computeAndRender();
+    });
+  });
+
+  spacesToggle.addEventListener('click', function(){
+    var withSpaces = spacesToggle.dataset.state === 'with';
+    var next = withSpaces ? 'without' : 'with';
+    spacesToggle.dataset.state = next;
+    spacesToggle.textContent = next === 'with' ? 'with spaces' : 'without spaces';
+    spacesToggle.setAttribute('aria-pressed', next === 'with' ? 'true' : 'false');
+    state.includeSpaces = (next === 'with');
+    computeAndRender();
+  });
+
+  formatBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      formatBtns.forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed','true');
+      state.format = btn.dataset.format;
+      customControls.hidden = (state.format !== 'custom');
+      computeAndRender();
+    });
+  });
+
+  customFont.addEventListener('change', function(){
+    state.custom.font = customFont.value;
+    computeAndRender();
+  });
+  customSpacing.addEventListener('change', function(){
+    state.custom.spacing = parseFloat(customSpacing.value);
+    computeAndRender();
+  });
+  customSize.addEventListener('input', debounce(function(){
+    state.custom.size = parseFloat(customSize.value);
+    customSizeValue.textContent = state.custom.size + ' pt';
+    computeAndRender();
+  }, 80));
+  customMargin.addEventListener('input', debounce(function(){
+    state.custom.margin = parseFloat(customMargin.value);
+    customMarginValue.textContent = state.custom.margin.toFixed(1) + '"';
+    computeAndRender();
+  }, 80));
+
+  presetBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      presetBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var val = parseFloat(btn.dataset.value);
+      state.avgWordLen = val;
+      wordLenSlider.value = val;
+      wordLenValue.textContent = val.toFixed(1) + ' chars/word';
+      computeAndRender();
+    });
+  });
+
+  wordLenSlider.addEventListener('input', debounce(function(){
+    var val = parseFloat(wordLenSlider.value);
+    state.avgWordLen = val;
+    wordLenValue.textContent = val.toFixed(1) + ' chars/word';
+    presetBtns.forEach(function(b){ b.classList.remove('active'); });
+    computeAndRender();
+  }, 60));
+
+  function toggleViewMode(){
+    if(!lastRenderData || lastRenderData.chunks.length <= 1) return;
+    viewMode = (viewMode === 'stack') ? 'expanded' : 'stack';
+    layoutPreview();
+  }
+  stackFrame.addEventListener('click', toggleViewMode);
+  stackFrame.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleViewMode(); }
+  });
+
+  window.addEventListener('resize', debounce(layoutPreview, 100));
+
+  // ---------- init ----------
+  computeAndRender();
+})();
+</script>
+</body>
+</html>

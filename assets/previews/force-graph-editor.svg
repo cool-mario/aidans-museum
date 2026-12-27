@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="738" viewBox="0 0 1080 738" fill="#dde4f0" font-family="system-ui,sans-serif" font-size="12">
+  <defs>
+    <g id="off"><rect width="32" height="18" rx="9" fill="#292d39"/><circle r="6" cx="9" cy="9" fill="white"/></g>
+    <rect id="btn" width="91" height="29" rx="7" fill="#1d212d" stroke="#2c303b"/>
+  </defs>
+  <path d="M0 0h1080v738H0z" fill="#0c0f1a"/>
+  <rect x="18" y="18" width="82" height="34" fill="#141824" stroke="#525461" rx="6"/>
+  <text x="28" y="40" font-size="13">← Archive</text>
+  <path d="M415 382L268 316 297 490 415 382 564 322 526 496 415 382 397 208" stroke="#2c303a" stroke-width="2" fill="none"/>
+  <path d="M302 331l13-2-5 13zm76 84-5 13-8-9z" fill="#858794"/>
+  <g fill="#162250" stroke="#3b72f0" stroke-width="2">
+    <circle cx="415" cy="382" r="49.4"/><circle cx="268" cy="316" r="36.5"/>
+    <circle cx="564" cy="322" r="49.4"/><circle cx="526" cy="496" r="49.4"/>
+    <circle cx="297" cy="490" r="36.5"/><circle cx="397" cy="208" r="36.5"/>
+  </g>
+  <g text-anchor="middle" font-size="11.5">
+    <text x="415" y="385">Mind Map</text><text x="268" y="320">Ideas</text>
+    <text x="564" y="326">Research</text><text x="526" y="500">Projects</text>
+    <text x="297" y="494">Goals</text><text x="397" y="212">Notes</text>
+  </g>
+  <g transform="translate(842 18)">
+    <rect width="220" height="397" rx="12" fill="#141824" stroke="#252936"/>
+    <text x="16" y="24" fill="#5a6480" font-size="9.5" letter-spacing="1.3" font-weight="bold">GRAPH SETTINGS</text>
+    <text x="16" y="50">Default link strength</text><text x="16" y="96">Node repulsion</text><text x="16" y="142">Link distance</text>
+    <text x="16" y="205">Node collision</text><text x="16" y="232">Edge labels</text><text x="16" y="259">Auto-arrow new edges</text>
+    <path stroke="#282d39" d="M16 177h188M16 276h188"/>
+    <path stroke="#292d37" stroke-width="3" d="M16 70h188M16 116h188M16 162h188"/>
+    <g fill="#4f8ef7" font-size="11" text-anchor="end">
+      <text x="204" y="50">5</text><text x="204" y="96">300</text><text x="204" y="142">150</text>
+      <circle cx="100" cy="70" r="7"/><circle cx="69" cy="116" r="7"/><circle cx="76" cy="162" r="7"/>
+      <rect x="172" y="191" width="32" height="18" rx="9"/><circle r="6" cx="195" cy="200" fill="white"/>
+    </g>
+    <use href="#off" x="172" y="218"/><use href="#off" x="172" y="245"/>
+    <use href="#btn" x="16" y="288"/><use href="#btn" x="113" y="288"/>
+    <use href="#btn" x="16" y="323"/><use href="#btn" x="113" y="323"/>
+    <rect x="16" y="358" width="188" height="26" rx="7" fill="#1d212d" stroke="#2c303b"/>
+    <g text-anchor="middle" font-size="11">
+      <text x="61" y="306">⬇ Save</text><text x="158" y="306">⬆ Load</text>
+      <text x="61" y="341" fill="#4f8ef7">⊡ Reset view</text><text x="158" y="341" fill="#5a6480">Release all</text>
+      <text x="110" y="375" fill="#f87171">Clear all</text>
+    </g>
+  </g>
+  <rect x="165" y="696" width="531" height="26" rx="13" fill="#141824" stroke="#262a36"/>
+  <text x="430" y="713" text-anchor="middle" fill="#7784a0" font-size="10.5">Click node to select · type · ↵ add linked　·　Dbl-click canvas to place　·　Del remove selected</text>
+</svg>

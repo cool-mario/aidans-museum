@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Force Graph Editor</title>
+<style>
+:root {
+  --bg: #0c0f1a;
+  --surf: #141824;
+  --surf2: #1c2233;
+  --bdr: rgba(255,255,255,0.07);
+  --bdr2: rgba(255,255,255,0.14);
+  --text: #dde4f0;
+  --muted: #5a6480;
+  --accent: #4f8ef7;
+  --amber: #f59e0b;
+  --teal: #10b981;
+  --PANEL_W: 248px;
+
+  --nf:  #162250; --ns:  #3b72f0;
+  --nfs: #7c2d0a; --nss: #f59e0b;
+  --nfr: #2d1458; --nsr: #a855f7;
+  --nfc: #0a2e1a; --nsc: #10b981;
+  --nsh: #7aadff;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100vh; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+  font-size: 13px; -webkit-font-smoothing: antialiased;
+}
+
+#canvas { display: block; width: 100%; height: 100vh; cursor: grab; }
+#canvas.panning { cursor: grabbing; }
+
+.node-g { cursor: pointer; }
+.node-body { stroke-width: 2; }
+.node-label { pointer-events: none; user-select: none; text-anchor: middle; dominant-baseline: middle; font-weight: 500; }
+.link-visual { fill: none; stroke-linecap: round; }
+.link-hit { fill: none; stroke: transparent; stroke-width: 14px; cursor: pointer; }
+.edge-label { font-size: 9.5px; pointer-events: none; user-select: none; text-anchor: middle; dominant-baseline: middle; }
+
+@keyframes srcPulse {
+  0%,100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.35; }
+}
+.node-is-src .node-body { animation: srcPulse 1.4s ease-in-out infinite; }
+
+/* ── Right column ── */
+#right-col {
+  position: fixed; top: 18px; right: 18px;
+  display: flex; flex-direction: column; gap: 10px;
+  width: 220px; z-index: 100;
+}
+
+.panel {
+  background: var(--surf);
+  border: 1px solid var(--bdr);
+  border-radius: 12px;
+}
+
+/* ctrl */
+#ctrl { padding: 14px 15px 12px; }
+
+.p-title { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; color: var(--muted); margin-bottom: 13px; }
+
+.c-item { margin-bottom: 11px; }
+.c-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.c-lbl { font-size: 12px; color: var(--text); }
+.c-val { font-size: 11px; font-weight: 600; color: var(--accent); min-width: 30px; text-align: right; }
+
+input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 3px;
+  background: rgba(255,255,255,0.09); border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--accent); cursor: pointer; transition: transform 0.1s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.25); }
+
+.divider { border: none; border-top: 1px solid var(--bdr); margin: 10px 0; }
+
+.tog-row { display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 3px 0; margin-bottom: 3px; user-select: none; }
+.tog-row:last-of-type { margin-bottom: 0; }
+.tog-lbl { font-size: 12px; color: var(--text); }
+.tog-track { width: 32px; height: 18px; background: rgba(255,255,255,0.09); border-radius: 9px; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.tog-track.on { background: var(--accent); }
+.tog-knob { position: absolute; width: 12px; height: 12px; border-radius: 6px; background: white; top: 3px; left: 3px; transition: left 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+.tog-track.on .tog-knob { left: 17px; }
+
+.btn-row { display: flex; gap: 6px; }
+.btn-row + .btn-row { margin-top: 6px; }
+.btn {
+  flex: 1; padding: 6px 4px; text-align: center;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--bdr);
+  border-radius: 7px; color: var(--text); font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+}
+.btn:hover { background: rgba(255,255,255,0.09); border-color: var(--bdr2); }
+.btn-dim  { color: var(--muted); }
+.btn-blue { color: var(--accent); border-color: rgba(79,142,247,0.2); }
+.btn-blue:hover { background: rgba(79,142,247,0.1); border-color: rgba(79,142,247,0.4); }
+.btn-danger { color: #f87171; }
+.btn-danger:hover { background: rgba(248,113,113,0.09); border-color: rgba(248,113,113,0.28); color: #fca5a5; }
+
+/* sel panel */
+#sel-panel { padding: 14px 15px 12px; display: none; }
+
+.sp-node-info { display: flex; align-items: center; gap: 7px; margin-bottom: 11px; }
+.sp-name { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-id { font-size: 10px; color: var(--muted); background: rgba(255,255,255,0.06); border-radius: 4px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0; }
+
+.sp-tabs { display: flex; gap: 5px; margin-bottom: 9px; }
+.sp-tab {
+  flex: 1; padding: 5px 0; border-radius: 6px;
+  border: 1px solid var(--bdr); background: transparent;
+  color: var(--muted); font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+}
+.sp-tab.on { background: rgba(79,142,247,0.12); border-color: rgba(79,142,247,0.35); color: var(--accent); }
+.sp-tab.on-amber { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.4); color: var(--amber); }
+.sp-tab:hover:not(.on):not(.on-amber) { background: rgba(255,255,255,0.06); color: var(--text); }
+
+#sel-input {
+  width: 100%; background: rgba(255,255,255,0.04);
+  border: 1px solid var(--bdr); border-radius: 7px;
+  outline: none; color: var(--text); font-size: 13px; font-family: inherit;
+  padding: 7px 10px; transition: border-color 0.15s;
+}
+#sel-input:focus { border-color: rgba(79,142,247,0.5); }
+#sel-input::placeholder { color: var(--muted); }
+
+.sp-hint { margin-top: 7px; font-size: 10px; color: var(--muted); line-height: 1.7; }
+.sp-hint kbd {
+  background: rgba(255,255,255,0.09); border-radius: 3px;
+  padding: 1px 5px; font-size: 9.5px; font-family: inherit; color: var(--text);
+}
+
+.sp-edge-header { font-size: 11.5px; font-weight: 500; color: var(--text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-edge-sub { font-size: 10px; color: var(--muted); margin-bottom: 10px; }
+.amber-val { font-size: 11px; font-weight: 600; color: var(--amber); }
+#sp-es-r::-webkit-slider-thumb { background: var(--amber); }
+
+/* ── help bar ── */
+#help {
+  position: fixed; bottom: 16px; left: calc(50% - 110px);
+  background: var(--surf); border: 1px solid var(--bdr);
+  border-radius: 20px; padding: 6px 16px;
+  font-size: 10.5px; color: var(--muted);
+  pointer-events: none; z-index: 80; white-space: nowrap;
+}
+#help kbd {
+  background: rgba(255,255,255,0.09); border-radius: 3px;
+  padding: 1px 5px; font-size: 9.5px; font-family: inherit; color: var(--text);
+}
+
+/* ── empty hint ── */
+#empty-hint {
+  position: fixed; top: 50%; left: calc(50% - 110px);
+  transform: translate(-50%, -50%);
+  text-align: center; pointer-events: none; z-index: 5;
+  opacity: 0; transition: opacity 0.35s;
+}
+#empty-hint.show { opacity: 1; }
+#empty-hint h2 { font-size: 22px; font-weight: 300; color: rgba(255,255,255,0.2); margin-bottom: 6px; }
+#empty-hint p  { font-size: 12px; color: rgba(255,255,255,0.1); }
+#settings-toggle { display:none; }
+#right-col { max-height:calc(100dvh - 36px); overflow-y:auto; }
+#help { transform:translateX(-50%); }
+@media (max-width:720px) {
+  #settings-toggle { display:block; position:fixed; right:12px; top:12px; z-index:102; padding:9px 14px; background:var(--surf); }
+  #right-col { top:56px; right:12px; max-height:calc(100dvh - 68px); }
+  #ctrl { display:none; }
+  #right-col.settings-open #ctrl { display:block; }
+  #sel-panel { position:fixed; bottom:12px; left:12px; right:12px; }
+  #right-col.settings-open #sel-panel { visibility:hidden; }
+  #help { left:50%; width:max-content; max-width:94vw; white-space:normal; text-align:center; line-height:1.8; }
+  #empty-hint { left:50%; width:90%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .node-is-src .node-body { animation:none; }
+}
+</style>
+<link rel="stylesheet" href="../../assets/css/back-button.css">
+</head>
+<body>
+
+<header class="graph-heading">
+  <a class="archive-link" href="../../index.html" aria-label="Back to archive">← Archive</a>
+  <button id="settings-toggle" class="btn" aria-controls="ctrl" aria-expanded="false">Graph settings</button>
+</header>
+<svg id="canvas" aria-label="Force-directed graph editor"></svg>
+
+<div id="right-col">
+  <!-- ── Graph settings ── -->
+  <div class="panel" id="ctrl">
+    <div class="p-title">Graph settings</div>
+
+    <div class="c-item">
+      <div class="c-row"><span class="c-lbl">Default link strength</span><span class="c-val" id="ls-v">5</span></div>
+      <input type="range" id="ls-r" min="1" max="10" step="0.5" value="5">
+    </div>
+    <div class="c-item">
+      <div class="c-row"><span class="c-lbl">Node repulsion</span><span class="c-val" id="rep-v">300</span></div>
+      <input type="range" id="rep-r" min="50" max="1000" step="25" value="300">
+    </div>
+    <div class="c-item">
+      <div class="c-row"><span class="c-lbl">Link distance</span><span class="c-val" id="dist-v">150</span></div>
+      <input type="range" id="dist-r" min="40" max="400" step="10" value="150">
+    </div>
+
+    <hr class="divider">
+
+    <div class="tog-row" id="coll-tog">
+      <span class="tog-lbl">Node collision</span>
+      <div class="tog-track on" id="coll-track"><div class="tog-knob"></div></div>
+    </div>
+    <div class="tog-row" id="label-tog">
+      <span class="tog-lbl">Edge labels</span>
+      <div class="tog-track" id="label-track"><div class="tog-knob"></div></div>
+    </div>
+    <div class="tog-row" id="autoarrow-tog">
+      <span class="tog-lbl">Auto-arrow new edges</span>
+      <div class="tog-track" id="autoarrow-track"><div class="tog-knob"></div></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="btn-row">
+      <button class="btn" id="save-btn">⬇ Save</button>
+      <button class="btn" id="load-btn">⬆ Load</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-blue" id="reset-view-btn">⊡ Reset view</button>
+      <button class="btn btn-dim"  id="release-btn">Release all</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="clear-btn">Clear all</button>
+    </div>
+  </div>
+
+  <!-- ── Selection / action panel ── -->
+  <div class="panel" id="sel-panel">
+
+    <!-- node selected -->
+    <div id="sp-node" style="display:none">
+      <div class="sp-node-info">
+        <span class="sp-name" id="sp-nn"></span>
+        <span class="sp-id"   id="sp-nid"></span>
+      </div>
+      <div class="sp-tabs">
+        <button class="sp-tab on"  id="tab-add">Add linked</button>
+        <button class="sp-tab"     id="tab-edit">Edit label</button>
+      </div>
+      <input type="text" id="sel-input" placeholder="Label for new node…" autocomplete="off" spellcheck="false">
+      <div class="sp-hint"><kbd>↵</kbd> confirm &nbsp;·&nbsp; <kbd>Esc</kbd> deselect</div>
+    </div>
+
+    <!-- edge selected -->
+    <div id="sp-edge" style="display:none">
+      <div class="sp-edge-header" id="sp-ename"></div>
+      <div class="sp-edge-sub">Edge strength</div>
+      <div class="c-row" style="margin-bottom:6px">
+        <span class="c-lbl" style="font-size:12px">Strength</span>
+        <span class="amber-val" id="sp-es-v">5</span>
+      </div>
+      <input type="range" id="sp-es-r" min="1" max="10" step="0.5" value="5" style="accent-color:var(--amber)">
+      <div class="sp-edge-sub" style="margin-top:12px">Arrow direction</div>
+      <div class="sp-tabs" id="arrow-tabs" style="margin-bottom:0">
+        <button class="sp-tab" id="at-none" data-dir="none"    title="No arrow">None</button>
+        <button class="sp-tab" id="at-fwd"  data-dir="forward" title="Source → Target">→</button>
+        <button class="sp-tab" id="at-rev"  data-dir="reverse" title="Target → Source">←</button>
+      </div>
+      <div class="sp-hint" style="margin-top:8px"><kbd>Del</kbd> remove &nbsp;·&nbsp; <kbd>Esc</kbd> deselect</div>
+    </div>
+
+  </div>
+</div>
+
+<div id="help">
+  <kbd>Click</kbd> node to select · type · <kbd>↵</kbd> add linked &nbsp;·&nbsp;
+  <kbd>Dbl-click</kbd> canvas to place &nbsp;·&nbsp;
+  <kbd>Del</kbd> remove selected
+</div>
+
+<div id="empty-hint">
+  <h2>Empty graph</h2>
+  <p>Double-click anywhere to add a node</p>
+</div>
+
+<input type="file" id="file-in" accept=".json" style="display:none">
+
+<script src="./vendor/d3-7.9.0.min.js"></script>
+<script>
+'use strict';
+
+/* ════════════════════════════════════
+   STATE
+════════════════════════════════════ */
+let nodes = [], links = [];
+let nid = 0, eid = 0;
+
+let selected   = null;    // { type:'node'|'edge', d }
+let activeSrc  = null;    // node staged for add-linked flow
+let hovered    = null;    // id of hovered node
+let hasDragged = false;
+let selMode    = 'add';   // 'add' | 'edit' (for node panel)
+
+let defStr   = 5;
+let repulsion = 300;
+let linkDist  = 150;
+let collOn    = true;
+let labelsOn  = false;
+let autoArrow = false;
+
+let lClickT = null;   // global single-click timer (links)
+
+/* ════════════════════════════════════
+   D3 SETUP
+════════════════════════════════════ */
+const compact = matchMedia('(max-width:720px)');
+const controls = document.getElementById('right-col');
+const toggle = document.getElementById('settings-toggle');
+function showSettings(open) {
+  controls.classList.toggle('settings-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+}
+toggle.addEventListener('click', () => showSettings(!controls.classList.contains('settings-open')));
+document.getElementById('canvas').addEventListener('pointerdown', () => showSettings(false));
+compact.addEventListener('change', () => showSettings(false));
+function graphWidth() { return window.innerWidth - (compact.matches ? 0 : 258); }
+
+const svgEl = document.getElementById('canvas');
+const svg   = d3.select(svgEl);
+
+const zoomBeh = d3.zoom()
+  .scaleExtent([0.04, 14])
+  .on('zoom', e => root.attr('transform', e.transform));
+
+svg.call(zoomBeh).on('dblclick.zoom', null);
+
+const root   = svg.append('g');
+const bgRect = root.insert('rect', ':first-child')
+  .attr('x', -2e5).attr('y', -2e5).attr('width', 4e5).attr('height', 4e5)
+  .attr('fill', 'transparent').style('cursor', 'default');
+
+const linksL = root.append('g');
+const nodesL = root.append('g');
+
+// Arrowhead markers — one per visual state so the arrow color always
+// matches the line it's attached to (no runtime color inheritance needed).
+const defs = svg.append('defs');
+function makeArrowMarker(id, color) {
+  defs.append('marker')
+    .attr('id', id)
+    .attr('viewBox', '0 0 10 10')
+    .attr('refX', 8.2)
+    .attr('refY', 5)
+    .attr('markerWidth', 6.5)
+    .attr('markerHeight', 6.5)
+    .attr('orient', 'auto-start-reverse')
+    .append('path')
+      .attr('d', 'M 0 0 L 10 5 L 0 10 z')
+      .attr('fill', color);
+}
+makeArrowMarker('arrow-default', 'rgba(255,255,255,0.5)');
+makeArrowMarker('arrow-sel',     '#f59e0b');
+makeArrowMarker('arrow-conn',    '#10b981');
+
+/* ════════════════════════════════════
+   SIMULATION
+════════════════════════════════════ */
+let sim;
+
+function graphCX() { return graphWidth() / 2; }
+function graphCY() { return window.innerHeight / 2; }
+
+function buildLinkForce() {
+  return d3.forceLink(links).id(d => d.id)
+    .strength(d => Math.min(1, (d.strength ?? defStr) / 10))
+    .distance(d => {
+      const s = d.strength ?? defStr;
+      return linkDist * (1 + (5 - s) * 0.08);
+    });
+}
+
+function initSim() {
+  sim = d3.forceSimulation(nodes)
+    .force('link',    buildLinkForce())
+    .force('charge',  d3.forceManyBody().strength(-repulsion))
+    .force('center',  d3.forceCenter(graphCX(), graphCY()))
+    .force('x',       d3.forceX(graphCX()).strength(0.01))
+    .force('y',       d3.forceY(graphCY()).strength(0.01))
+    .alphaDecay(0.022).velocityDecay(0.38)
+    .on('tick', tick);
+  applyCollision();
+}
+
+function rebuildLink() {
+  sim.force('link', buildLinkForce());
+  kick(0.2);
+}
+
+function applyCollision() {
+  sim.force('collision', collOn ? d3.forceCollide().radius(d => getR(d) + 10) : null);
+  kick();
+}
+
+function kick(a = 0.28) { sim.alpha(a).restart(); }
+
+/* ════════════════════════════════════
+   HELPERS
+════════════════════════════════════ */
+function wrapLabel(label) {
+  const words = (label || '').split(/\s+/).filter(Boolean);
+  if (!words.length) return [''];
+  const maxCharsPerLine = 12;
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    if (!cur) { cur = w; continue; }
+    const test = cur + ' ' + w;
+    if (test.length <= maxCharsPerLine) cur = test;
+    else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function getR(d) {
+  if (!d?.label) return 24;
+  const lines  = wrapLabel(d.label);
+  const maxLen = Math.max(...lines.map(l => l.length));
+  const rW = maxLen * 4.3 + 15;
+  const rH = (lines.length * 13) / 2 + 16;
+  return Math.max(24, Math.min(Math.max(rW, rH), 68));
+}
+
+function renderNodeLabel(sel, d) {
+  sel.selectAll('tspan').remove();
+  sel.attr('font-size', '11.5px');
+  const lines = wrapLabel(d.label);
+  const lh = 13;
+  const startDy = -((lines.length - 1) / 2) * lh;
+  lines.forEach((line, i) => {
+    sel.append('tspan')
+      .attr('x', 0)
+      .attr('dy', i === 0 ? startDy : lh)
+      .text(line);
+  });
+}
+
+function endId(x) { return (x && typeof x === 'object') ? x.id : x; }
+
+function linkExists(a, b) {
+  return links.some(l => {
+    const s = endId(l.source), t = endId(l.target);
+    return (s===a&&t===b)||(s===b&&t===a);
+  });
+}
+
+function fmtS(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1); }
+
+/* ════════════════════════════════════
+   GRAPH UPDATE
+════════════════════════════════════ */
+function updateGraph() {
+  renderLinks();
+  renderNodes();
+  sim.nodes(nodes);
+  sim.force('link').links(links);
+  kick(0.32);
+  updateEmptyHint();
+}
+
+/* ════════════════════════════════════
+   LINKS
+════════════════════════════════════ */
+let linkSel;
+
+function renderLinks() {
+  linkSel = linksL.selectAll('.link-g')
+    .data(links, d => d.id)
+    .join(
+      enter => {
+        const g = enter.append('g').attr('class', 'link-g');
+        g.append('line').attr('class', 'link-visual');
+        g.append('line').attr('class', 'link-hit');
+        g.append('text').attr('class', 'edge-label');
+        wireLinkEvents(g);
+        return g;
+      },
+      update => update,
+      exit   => exit.remove()
+    );
+  refreshLinkStyles();
+}
+
+function wireLinkEvents(sel) {
+  sel
+    .on('click', (e, d) => {
+      e.stopPropagation();
+      clearTimeout(lClickT);
+      lClickT = setTimeout(() => { selectItem('edge', d); showEdgePanel(d); }, 200);
+    })
+    .on('dblclick', (e, d) => {
+      e.stopPropagation();
+      clearTimeout(lClickT);
+      selectItem('edge', d);
+      showEdgePanel(d);
+    });
+}
+
+function refreshLinkStyles() {
+  if (!linkSel) return;
+  const connL = hovered ? getConnLinkIds(hovered) : new Set();
+  linkSel.each(function(d) {
+    const isSel  = selected?.type === 'edge' && selected.d.id === d.id;
+    const isConn = !!(hovered && connL.has(d.id));
+    const s      = d.strength ?? defStr;
+    const w      = 0.7 + (s/10)*2.8;
+    const el     = d3.select(this);
+    el.classed('is-sel', isSel);
+
+    const markerId = isSel ? 'arrow-sel' : isConn ? 'arrow-conn' : 'arrow-default';
+    const arrow = d.arrow ?? 'none';
+
+    el.select('.link-visual')
+      .attr('stroke',       isSel ? '#f59e0b' : isConn ? 'rgba(16,185,129,0.9)' : 'rgba(255,255,255,0.13)')
+      .attr('stroke-width', isSel ? w+1 : isConn ? w+0.5 : w)
+      .style('opacity',     hovered && !isConn && !isSel ? '0.12' : '1')
+      .attr('marker-end',   arrow === 'forward' ? `url(#${markerId})` : null)
+      .attr('marker-start', arrow === 'reverse' ? `url(#${markerId})` : null);
+
+    el.select('.edge-label')
+      .attr('fill', isSel ? '#f59e0b' : 'var(--muted)')
+      .text(fmtS(s))
+      .style('opacity', (labelsOn || isSel) ? '1' : '0');
+  });
+}
+
+/* ════════════════════════════════════
+   NODES
+════════════════════════════════════ */
+let nodeSel;
+
+function renderNodes() {
+  nodeSel = nodesL.selectAll('.node-g')
+    .data(nodes, d => d.id)
+    .join(
+      enter => {
+        const g = enter.append('g').attr('class', 'node-g');
+        g.append('circle').attr('class', 'node-body');
+        g.append('text').attr('class', 'node-label');
+        g.append('title');
+        wireNodeEvents(g);
+        return g;
+      },
+      update => update,
+      exit   => exit.remove()
+    );
+
+  nodeSel.select('.node-body').attr('r', d => getR(d));
+  nodeSel.select('.node-label')
+    .each(function(d) { renderNodeLabel(d3.select(this), d); });
+  nodeSel.select('title').text(d => d.label);
+  refreshNodeStyles();
+}
+
+function wireNodeEvents(sel) {
+  sel.call(
+    d3.drag()
+      .on('start', (e, d) => {
+        hasDragged = false;
+        if (!e.active) sim.alphaTarget(0.3).restart();
+        d.fx = d.x; d.fy = d.y;
+        selectItem('node', d);
+        showNodePanel(d, 'add', true);
+      })
+      .on('drag',  (e, d) => { hasDragged=true; d.fx=e.x; d.fy=e.y; })
+      .on('end',   (e)    => { if (!e.active) sim.alphaTarget(0); })
+  )
+  .on('mouseenter', (e, d) => { hovered=d.id; refreshStyles(); })
+  .on('mouseleave', ()     => { hovered=null;  refreshStyles(); })
+  .on('click', (e) => e.stopPropagation())
+  .on('dblclick', (e, d) => {
+    e.stopPropagation();
+    selectItem('node', d);
+    showNodePanel(d, 'edit', true);
+  });
+}
+
+function refreshNodeStyles() {
+  if (!nodeSel) return;
+  const connN = hovered ? getConnNodeIds(hovered) : new Set();
+  nodeSel.each(function(d) {
+    const isSel   = selected?.type==='node' && selected.d.id===d.id;
+    const isSrc   = activeSrc?.id===d.id;
+    const isHov   = d.id===hovered;
+    const isConn  = !isHov && connN.has(d.id);
+    const isDim   = hovered && !isHov && !isConn;
+    const g = d3.select(this);
+    g.classed('node-is-src', isSrc && !isSel);
+
+    let fill, stroke, sw;
+    if (isSel)      { fill='var(--nfs)'; stroke='var(--nss)'; sw=3;   }
+    else if (isSrc) { fill='var(--nfr)'; stroke='var(--nsr)'; sw=2.5; }
+    else if (isHov) { fill='var(--nf)';  stroke='var(--nsh)'; sw=3;   }
+    else if (isConn){ fill='var(--nfc)'; stroke='var(--nsc)'; sw=2.5; }
+    else            { fill='var(--nf)';  stroke='var(--ns)';  sw=2;   }
+
+    const op = isDim ? '0.25' : '1';
+    g.select('.node-body').attr('fill',fill).attr('stroke',stroke).attr('stroke-width',sw).style('opacity',op);
+    g.select('.node-label').attr('fill', isDim ? 'rgba(220,228,240,0.4)' : '#dde4f0').style('opacity',op);
+  });
+}
+
+function refreshStyles() { refreshNodeStyles(); refreshLinkStyles(); }
+
+/* ════════════════════════════════════
+   TICK
+════════════════════════════════════ */
+function tick() {
+  linksL.selectAll('.link-g').each(function(d) {
+    if (!d.source||!d.target) return;
+    const sx=d.source.x??0, sy=d.source.y??0, tx=d.target.x??0, ty=d.target.y??0;
+    const dx=tx-sx, dy=ty-sy;
+    const dist = Math.sqrt(dx*dx+dy*dy) || 1;
+    const ux=dx/dist, uy=dy/dist;
+    const rs = getR(d.source), rt = getR(d.target);
+    const x1 = sx + ux*rs, y1 = sy + uy*rs;
+    const x2 = tx - ux*rt, y2 = ty - uy*rt;
+    d3.select(this).selectAll('line').attr('x1',x1).attr('y1',y1).attr('x2',x2).attr('y2',y2);
+    d3.select(this).select('.edge-label').attr('x',(x1+x2)/2).attr('y',(y1+y2)/2-9);
+  });
+  nodesL.selectAll('.node-g').attr('transform', d=>`translate(${d.x??0},${d.y??0})`);
+}
+
+/* ════════════════════════════════════
+   SELECTION
+════════════════════════════════════ */
+function selectItem(type, d) {
+  selected = { type, d };
+  if (type !== 'node') activeSrc = null;
+  refreshStyles();
+}
+
+function clearSel() {
+  selected = null; activeSrc = null;
+  hideSelPanel(); refreshStyles();
+}
+
+/* ════════════════════════════════════
+   BACKGROUND
+════════════════════════════════════ */
+bgRect
+  .on('click',    () => clearSel())
+  .on('dblclick', e  => {
+    const [x,y] = d3.pointer(e, root.node());
+    const id = 'n'+(nid++);
+    const nn = { id, label:'New node', x, y };
+    nodes.push(nn);
+    updateGraph();
+    selectItem('node', nn);
+    showNodePanel(nn, 'edit', true);
+  });
+
+/* ════════════════════════════════════
+   GRAPH OPERATIONS
+════════════════════════════════════ */
+function addConnected(label, src) {
+  const existing = nodes.find(n => n.label === label);
+  let target;
+
+  if (existing) {
+    target = existing;
+  } else {
+    const angle = Math.random() * Math.PI * 2;
+    const id = 'n'+(nid++);
+    target = { id, label, x:(src.x??0)+Math.cos(angle)*145, y:(src.y??0)+Math.sin(angle)*145 };
+    nodes.push(target);
+  }
+
+  if (!linkExists(src.id, target.id)) {
+    links.push({
+      id:'e'+(eid++), source:src.id, target:target.id,
+      strength:defStr, customized:false,
+      arrow: autoArrow ? 'forward' : 'none',
+    });
+  }
+
+  updateGraph();
+
+  // Auto-select the new/connected node so user can chain immediately
+  selectItem('node', target);
+  showNodePanel(target, 'add', true);
+}
+
+function renameNode(node, label) {
+  node.label = label;
+  nodesL.selectAll('.node-g').filter(d=>d.id===node.id).each(function(d) {
+    d3.select(this).select('.node-body').attr('r', getR(d));
+    renderNodeLabel(d3.select(this).select('.node-label'), d);
+    d3.select(this).select('title').text(d.label);
+  });
+  document.getElementById('sp-nn').textContent = node.label;
+  // Switch to add mode so the user can immediately connect
+  showNodePanel(node, 'add', true);
+  kick(0.05);
+}
+
+function deleteSel() {
+  if (!selected) return;
+  if (selected.type === 'node') {
+    const id = selected.d.id;
+    nodes = nodes.filter(n => n.id!==id);
+    links = links.filter(l => endId(l.source)!==id && endId(l.target)!==id);
+  } else {
+    links = links.filter(l => l.id!==selected.d.id);
+  }
+  clearSel(); updateGraph();
+}
+
+function resetView() {
+  if (!nodes.length) return;
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  nodes.forEach(n => {
+    const r=getR(n), x=n.x??0, y=n.y??0;
+    minX=Math.min(minX,x-r); maxX=Math.max(maxX,x+r);
+    minY=Math.min(minY,y-r); maxY=Math.max(maxY,y+r);
+  });
+  const H=window.innerHeight;
+  const availW = graphWidth();
+  const pad = compact.matches ? 24 : 80;
+  const scale = Math.min(
+    (availW - pad*2) / (maxX-minX || 1),
+    (H      - pad*2) / (maxY-minY || 1),
+    3
+  );
+  // Center in the available (non-panel) area
+  const midGraphX = (minX+maxX)/2, midGraphY = (minY+maxY)/2;
+  const tx = availW/2 - scale*midGraphX;
+  const ty = H/2      - scale*midGraphY;
+
+  svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 550).ease(d3.easeCubicInOut)
+    .call(zoomBeh.transform, d3.zoomIdentity.translate(tx,ty).scale(scale));
+}
+
+/* ════════════════════════════════════
+   CONNECTED SETS
+════════════════════════════════════ */
+function getConnNodeIds(nId) {
+  const s = new Set();
+  links.forEach(l => {
+    const a=endId(l.source), b=endId(l.target);
+    if (a===nId) s.add(b); if (b===nId) s.add(a);
+  });
+  return s;
+}
+
+function getConnLinkIds(nId) {
+  const s = new Set();
+  links.forEach(l => {
+    if (endId(l.source)===nId || endId(l.target)===nId) s.add(l.id);
+  });
+  return s;
+}
+
+/* ════════════════════════════════════
+   SELECTION PANEL
+════════════════════════════════════ */
+const selPanel = document.getElementById('sel-panel');
+const spNode   = document.getElementById('sp-node');
+const spEdge   = document.getElementById('sp-edge');
+const selInput = document.getElementById('sel-input');
+const tabAdd   = document.getElementById('tab-add');
+const tabEdit  = document.getElementById('tab-edit');
+
+function showNodePanel(node, mode, focus=false) {
+  selMode  = mode;
+  activeSrc = mode==='add' ? node : null;
+
+  selPanel.style.display = 'block';
+  spNode.style.display   = 'block';
+  spEdge.style.display   = 'none';
+
+  document.getElementById('sp-nn').textContent  = node.label;
+  document.getElementById('sp-nid').textContent = node.id;
+
+  tabAdd.classList.toggle('on',  mode==='add');
+  tabEdit.classList.toggle('on', mode==='edit');
+
+  if (mode==='add') {
+    selInput.value = ''; selInput.placeholder = 'Label for new node…';
+  } else {
+    selInput.value = node.label; selInput.placeholder = 'Node label…';
+  }
+
+  refreshStyles();
+  if (focus) setTimeout(() => { selInput.focus(); if (mode==='edit') selInput.select(); }, 30);
+}
+
+function showEdgePanel(link) {
+  selPanel.style.display = 'block';
+  spNode.style.display   = 'none';
+  spEdge.style.display   = 'block';
+
+  const s = link.strength ?? defStr;
+  document.getElementById('sp-es-r').value = s;
+  document.getElementById('sp-es-v').textContent = fmtS(s);
+
+  updateEdgeHeader(link);
+  updateArrowTabs(link);
+}
+
+function updateEdgeHeader(link) {
+  const sLabel = link.source?.label ?? endId(link.source);
+  const tLabel = link.target?.label ?? endId(link.target);
+  const arrow  = link.arrow ?? 'none';
+  const glyph  = arrow==='forward' ? '→' : arrow==='reverse' ? '←' : '↔';
+  document.getElementById('sp-ename').textContent = `${sLabel} ${glyph} ${tLabel}`;
+}
+
+function updateArrowTabs(link) {
+  const arrow = link.arrow ?? 'none';
+  document.querySelectorAll('#arrow-tabs .sp-tab').forEach(btn => {
+    btn.classList.toggle('on-amber', btn.dataset.dir === arrow);
+  });
+}
+
+function hideSelPanel() {
+  selPanel.style.display = 'none';
+  spNode.style.display = 'none';
+  spEdge.style.display = 'none';
+  activeSrc = null;
+}
+
+/* Panel events */
+tabAdd.addEventListener('click', () => {
+  if (!selected || selected.type!=='node') return;
+  selMode = 'add'; activeSrc = selected.d;
+  tabAdd.classList.add('on'); tabEdit.classList.remove('on');
+  selInput.value=''; selInput.placeholder='Label for new node…';
+  selInput.focus(); refreshStyles();
+});
+
+tabEdit.addEventListener('click', () => {
+  if (!selected || selected.type!=='node') return;
+  selMode = 'edit'; activeSrc = null;
+  tabEdit.classList.add('on'); tabAdd.classList.remove('on');
+  selInput.value=selected.d.label; selInput.placeholder='Node label…';
+  selInput.focus(); selInput.select(); refreshStyles();
+});
+
+selInput.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key==='Enter') {
+    const lbl = selInput.value.trim();
+    if (!lbl || !selected || selected.type!=='node') return;
+    if (selMode==='add') addConnected(lbl, selected.d);
+    else                 renameNode(selected.d, lbl);
+  } else if (e.key==='Escape') {
+    clearSel();
+  }
+});
+
+document.getElementById('sp-es-r').addEventListener('input', function() {
+  const v = parseFloat(this.value);
+  document.getElementById('sp-es-v').textContent = fmtS(v);
+  if (selected?.type==='edge') {
+    selected.d.strength = v; selected.d.customized = true;
+    rebuildLink(); refreshLinkStyles();
+  }
+});
+
+document.getElementById('arrow-tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.sp-tab');
+  if (!btn || selected?.type !== 'edge') return;
+  selected.d.arrow = btn.dataset.dir;
+  updateArrowTabs(selected.d);
+  updateEdgeHeader(selected.d);
+  refreshLinkStyles();
+});
+
+selPanel.addEventListener('mousedown', e => e.stopPropagation());
+selPanel.addEventListener('click',     e => e.stopPropagation());
+
+/* ════════════════════════════════════
+   KEYBOARD
+════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName==='INPUT') return;
+  if (e.key==='Delete'||e.key==='Backspace') deleteSel();
+  if (e.key==='Escape') clearSel();
+});
+
+/* ════════════════════════════════════
+   CONTROLS
+════════════════════════════════════ */
+document.getElementById('ls-r').addEventListener('input', function() {
+  defStr = parseFloat(this.value);
+  document.getElementById('ls-v').textContent = fmtS(defStr);
+  links.forEach(l => { if (!l.customized) l.strength=defStr; });
+  rebuildLink(); refreshLinkStyles();
+});
+
+document.getElementById('rep-r').addEventListener('input', function() {
+  repulsion = parseFloat(this.value);
+  document.getElementById('rep-v').textContent = repulsion;
+  sim.force('charge', d3.forceManyBody().strength(-repulsion));
+  kick(0.2);
+});
+
+document.getElementById('dist-r').addEventListener('input', function() {
+  linkDist = parseFloat(this.value);
+  document.getElementById('dist-v').textContent = linkDist;
+  rebuildLink();
+});
+
+document.getElementById('coll-tog').addEventListener('click', () => {
+  collOn = !collOn;
+  document.getElementById('coll-track').classList.toggle('on', collOn);
+  applyCollision();
+});
+
+document.getElementById('label-tog').addEventListener('click', () => {
+  labelsOn = !labelsOn;
+  document.getElementById('label-track').classList.toggle('on', labelsOn);
+  refreshLinkStyles();
+});
+
+document.getElementById('autoarrow-tog').addEventListener('click', () => {
+  autoArrow = !autoArrow;
+  document.getElementById('autoarrow-track').classList.toggle('on', autoArrow);
+});
+
+document.getElementById('reset-view-btn').addEventListener('click', resetView);
+
+document.getElementById('release-btn').addEventListener('click', () => {
+  nodes.forEach(n => { n.fx=null; n.fy=null; }); kick(0.5);
+});
+
+document.getElementById('clear-btn').addEventListener('click', () => {
+  if (!confirm('Clear all nodes and edges?')) return;
+  nodes=[]; links=[]; nid=0; eid=0;
+  clearSel(); updateGraph();
+});
+
+/* ════════════════════════════════════
+   SAVE / LOAD
+════════════════════════════════════ */
+document.getElementById('save-btn').addEventListener('click', () => {
+  const data = {
+    v: 1,
+    nodes: nodes.map(n => ({ id:n.id, label:n.label, x:+(n.x??0).toFixed(1), y:+(n.y??0).toFixed(1), fx:n.fx??null, fy:n.fy??null })),
+    links: links.map(l => ({ id:l.id, source:endId(l.source), target:endId(l.target), strength:l.strength, customized:l.customized??false, arrow:l.arrow??'none' })),
+    settings: { nid, eid, defStr, repulsion, linkDist, collOn, labelsOn, autoArrow }
+  };
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),
+    download: 'force-graph.json'
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('load-btn').addEventListener('click', () =>
+  document.getElementById('file-in').click()
+);
+
+document.getElementById('file-in').addEventListener('change', e => {
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload = ev => {
+    try {
+      const {nodes:ns,links:ls,settings:s}=JSON.parse(ev.target.result);
+      // Reject malformed imports before replacing the current graph.
+      if (!Array.isArray(ns) || !Array.isArray(ls) || !s ||
+          ![s.nid,s.eid].every(v => Number.isSafeInteger(v) && v >= 0) ||
+          ![s.defStr,s.repulsion,s.linkDist].every(Number.isFinite)) throw Error();
+      const ids = new Set(ns.map(n => n.id));
+      if (ids.size !== ns.length || new Set(ls.map(l => l.id)).size !== ls.length ||
+          ns.some(n => typeof n.id !== 'string' || typeof n.label !== 'string' ||
+            [n.x,n.y,n.fx,n.fy].some(v => v != null && !Number.isFinite(v))) ||
+          ls.some(l => typeof l.id !== 'string' || !ids.has(l.source) || !ids.has(l.target) ||
+            !Number.isFinite(l.strength))) throw Error();
+      nodes=ns; links=ls;
+      links.forEach(l => { if (l.arrow==null) l.arrow='none'; if (l.customized==null) l.customized=false; });
+      ({nid,eid,defStr,repulsion,linkDist,collOn,labelsOn,autoArrow=false}=s);
+      document.getElementById('ls-r').value=defStr;    document.getElementById('ls-v').textContent=fmtS(defStr);
+      document.getElementById('rep-r').value=repulsion; document.getElementById('rep-v').textContent=repulsion;
+      document.getElementById('dist-r').value=linkDist; document.getElementById('dist-v').textContent=linkDist;
+      document.getElementById('coll-track').classList.toggle('on',collOn);
+      document.getElementById('label-track').classList.toggle('on',labelsOn);
+      document.getElementById('autoarrow-track').classList.toggle('on',autoArrow);
+      sim.force('charge',d3.forceManyBody().strength(-repulsion));
+      applyCollision(); clearSel(); updateGraph();
+    } catch { alert('Could not read graph file.'); }
+  };
+  r.readAsText(f); e.target.value='';
+});
+
+/* ════════════════════════════════════
+   EMPTY HINT
+════════════════════════════════════ */
+function updateEmptyHint() {
+  document.getElementById('empty-hint').classList.toggle('show', nodes.length===0);
+}
+
+/* ════════════════════════════════════
+   RESIZE
+════════════════════════════════════ */
+window.addEventListener('resize', () => {
+  const cx=graphCX(), cy=graphCY();
+  sim.force('center',d3.forceCenter(cx,cy))
+     .force('x',d3.forceX(cx).strength(0.01))
+     .force('y',d3.forceY(cy).strength(0.01));
+  kick(0.08);
+});
+
+/* ════════════════════════════════════
+   INIT
+════════════════════════════════════ */
+(function init() {
+  const cx=graphCX(), cy=graphCY();
+  nodes=[
+    {id:'n0',label:'Mind Map', x:cx,      y:cy      },
+    {id:'n1',label:'Ideas',    x:cx-155,  y:cy-100  },
+    {id:'n2',label:'Research', x:cx+150,  y:cy-95   },
+    {id:'n3',label:'Projects', x:cx+85,   y:cy+155  },
+    {id:'n4',label:'Goals',    x:cx-105,  y:cy+135  },
+    {id:'n5',label:'Notes',    x:cx-35,   y:cy-185  },
+  ];
+  links=[
+    {id:'e0',source:'n0',target:'n1',strength:5,arrow:'forward'},
+    {id:'e1',source:'n0',target:'n2',strength:5,arrow:'none'},
+    {id:'e2',source:'n0',target:'n3',strength:5,arrow:'none'},
+    {id:'e3',source:'n0',target:'n4',strength:5,arrow:'reverse'},
+    {id:'e4',source:'n0',target:'n5',strength:4,arrow:'none'},
+    {id:'e5',source:'n1',target:'n4',strength:3,arrow:'none'},
+    {id:'e6',source:'n2',target:'n3',strength:3,arrow:'none'},
+  ];
+  nid=6; eid=7;
+  initSim();
+  updateGraph();
+  if (compact.matches) resetView();
+})();
+</script>
+</body>
+</html>

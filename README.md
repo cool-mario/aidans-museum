@@ -17,6 +17,9 @@ Hover over an illustration to peek inside. If you can’t decide, try **Surprise
 | [What Your Browser Knows](https://cool-mario.github.io/aidans-museum/projects/what-your-browser-knows/) | Watch the signal change as you move your mouse, then see what a page can learn about your device. |
 | [Canvas Link Cleaner](https://cool-mario.github.io/aidans-museum/projects/canvas-link-cleaner/) | Remove “Links to an external site.” from a Canvas list and keep the links and numbering. |
 | [Cue Card Maker](https://cool-mario.github.io/aidans-museum/projects/cue-card-maker/) | Bold the phrases you want to remember, then rehearse from the cards. The example involves a very determined duck. |
+| [Date Calculator](https://cool-mario.github.io/aidans-museum/projects/date-calculator/) | Pick two dates and let The Interval count the minutes between them. |
+| [Page Gauge](https://cool-mario.github.io/aidans-museum/projects/page-gauge/) | Enter 4,500 characters and switch from double to single spacing. Click the stack to spread out the pages. |
+| [Force Graph Editor](https://cool-mario.github.io/aidans-museum/projects/force-graph-editor/) | Select a bubble, type an idea and press Enter. Drag your new connection around and watch the others follow. |
 
 Use **← Archive** inside any exhibit to find your way back. The sun and moon switch changes the museum wall. Each exhibit keeps its own colors.
 
@@ -28,6 +31,6 @@ The museum uses HTML, CSS and JavaScript. [The catalog](projects.js) connects ea
 
 ## A note on privacy
 
-There’s no museum account. The homepage remembers your theme in your browser. The reading, photo and writing tools process your input on your device. Some exhibits load fonts from Google Fonts or CDNFonts. In the browser experiment, the public IP lookup contacts ipapi.co only when you choose it. You can skip the permission prompts and still explore the rest.
+There’s no museum account. The homepage remembers your theme in your browser. The reading, photo and writing tools process your input on your device. Force Graph Editor opens and saves graph files locally and includes [D3](projects/force-graph-editor/vendor/D3-LICENSE.txt). Some exhibits load fonts from Google Fonts or CDNFonts. In the browser experiment, the public IP lookup contacts ipapi.co only when you choose it. You can skip the permission prompts and still explore the rest.
 
 Found a bug or have an idea for an exhibit? [Leave a note on GitHub](https://github.com/cool-mario/aidans-museum/issues).
