@@ -1,10 +1,11 @@
-# Aidan’s Museum
+# Aidan’s Museum! =)
 
 [**Visit the museum**](https://cool-mario.github.io/aidans-museum/)
 
-I made a tiny tool to get rid of one sentence that kept showing up in my Canvas study lists. I also made a piece of cloth you can tear apart with your mouse. This museum is where I keep both kinds of projects.
+There were a lot of times when I was bored and I wanted to see what cool things I could create with AI. There were also times when doing a tedious task, I realized that asking AI to make a tool could help me do them much more efficiently.
+Then I wanted to share them with the world! This museum is where I keep both kinds of projects.
 
-Hover over an illustration to peek inside. On a phone, tap the artwork once to preview it and again to open it. Tap the title to go straight in. If you can’t decide, try **Surprise me**.
+Hover over an illustration to peek inside. If you can’t decide, try **Surprise me**.
 
 ## What’s on the board?
 
