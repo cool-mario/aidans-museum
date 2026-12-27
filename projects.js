@@ -3,6 +3,7 @@ const projects = [
   {
     "id": "cloth-physics",
     "title": "Cloth & Net",
+    "subtitle": "Glitchy cloth and jello simulations!",
     "url": "./projects/cloth-physics/index.html",
     "thumbnail": "./assets/thumbnails/cloth-physics.svg",
     "preview": "./assets/previews/cloth-physics.svg",
@@ -12,6 +13,7 @@ const projects = [
   {
     "id": "covert",
     "title": "Covert",
+    "subtitle": "Photo steganography!",
     "url": "./projects/photo-steganography/index.html",
     "thumbnail": "./assets/thumbnails/covert.svg",
     "preview": "./assets/previews/covert.svg",
@@ -21,6 +23,7 @@ const projects = [
   {
     "id": "rsvp-reader",
     "title": "RSVP Reader",
+    "subtitle": "Read your text faster!",
     "url": "./projects/rsvp-reader/index.html",
     "thumbnail": "./assets/thumbnails/rsvp-reader.svg",
     "preview": "./assets/previews/rsvp-reader.svg",
@@ -30,6 +33,7 @@ const projects = [
   {
     "id": "what-your-browser-knows",
     "title": "What Your Browser Knows",
+    "subtitle": "It knows a lot.",
     "url": "./projects/what-your-browser-knows/index.html",
     "thumbnail": "./assets/thumbnails/what-your-browser-knows.svg",
     "preview": "./assets/previews/what-your-browser-knows.svg",
@@ -39,6 +43,7 @@ const projects = [
   {
     "id": "canvas-link-cleaner",
     "title": "Canvas Link Cleaner",
+    "subtitle": "Removes \"Links to an external site.\" from Canvas pastes",
     "url": "./projects/canvas-link-cleaner/index.html",
     "thumbnail": "./assets/thumbnails/canvas-link-cleaner.svg",
     "preview": "./assets/previews/canvas-link-cleaner.svg",
@@ -48,6 +53,7 @@ const projects = [
   {
     "id": "cue-card-maker",
     "title": "Cue Card Maker",
+    "subtitle": "Don't memorize your interview responses word for word.",
     "url": "./projects/cue-card-maker/index.html",
     "thumbnail": "./assets/thumbnails/cue-card-maker.svg",
     "preview": "./assets/previews/cue-card-maker.svg",

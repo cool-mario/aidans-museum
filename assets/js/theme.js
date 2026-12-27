@@ -1,4 +1,4 @@
-// Apply before first paint. The archive is the only page that loads this file.
+// Apply before first paint. The missing exhibit page follows the archive theme.
 (() => {
   const key = 'aidans-museum-theme';
   const system = matchMedia('(prefers-color-scheme: dark)');
@@ -19,7 +19,7 @@
   system.addEventListener('change', apply);
   document.addEventListener('DOMContentLoaded', () => {
     apply();
-    document.querySelector('#theme').addEventListener('click', () => {
+    document.querySelector('#theme')?.addEventListener('click', () => {
       choice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       apply();
       if (reviewing) return;

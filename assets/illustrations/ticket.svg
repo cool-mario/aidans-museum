@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Aidan’s Museum — Admit One</title>
+  <!-- Editable sharing artwork. Export the whole board as a 1200 × 630 JPEG. -->
+  <defs>
+    <pattern id="board" width="320" height="320" patternUnits="userSpaceOnUse">
+      <image width="320" height="320" xlink:href="cork.svg"/>
+    </pattern>
+    <filter id="lift" x="-15%" y="-25%" width="130%" height="155%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="9"/>
+      <feOffset dy="11" dx="3"/>
+    </filter>
+    <filter id="pulp" x="0" y="0" width="100%" height="100%">
+      <feTurbulence baseFrequency=".46" numOctaves="3" seed="7"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="pass" d="M91 64H878a16 16 0 0 0 32 0h199a27 27 0 0 0 27 27v193a31 31 0 0 0 0 62v193a27 27 0 0 0-27 27H910a16 16 0 0 0-32 0H91a27 27 0 0 0-27-27V346a31 31 0 0 0 0-62V91a27 27 0 0 0 27-27Z"/>
+    <clipPath id="trim"><use xlink:href="#pass"/></clipPath>
+    <path id="spark" fill="#edc474" d="M0-18Q2-2 12 0Q2 2 0 18Q-2 2-12 0Q-2-2 0-18"/>
+    <g id="tape" transform="rotate(-4)">
+      <path d="M-38-12H37l-2 4 3 4-3 4 2 3-2 5 3 4h-76l2-5-2-4 3-4-3-4 2-3Z" fill="#dfc993" opacity=".87"/>
+      <path d="M-32-11H33M-34 9H34" stroke="#f9e9be" opacity=".42"/>
+    </g>
+    <g id="mount">
+      <path fill="#081a16" opacity=".66" d="M-105-69H108V80H-105Z"/>
+      <path fill="#fff6df" d="M-108-74H106V75H-108Z"/>
+    </g>
+    <pattern id="bars" width="31" height="55" patternUnits="userSpaceOnUse">
+      <path d="M0 0V55M4 0V55M8 0V55M15 0V55M25 0V55" stroke="#332c21" stroke-width="2"/>
+      <path d="M12 0V55M21 0V55M30 0V55" stroke="#332c21" stroke-width="4"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#d9a36c"/>
+  <rect width="1200" height="630" fill="url(#board)"/>
+  <g transform="rotate(-2 600 315)" text-anchor="middle">
+    <use xlink:href="#pass" filter="url(#lift)" opacity=".48"/>
+    <use xlink:href="#pass" y="3" fill="#624123"/>
+    <use xlink:href="#pass" fill="#163f36"/>
+    <g clip-path="url(#trim)">
+      <rect x="894" y="64" width="245" height="502" fill="#ffefc9"/>
+      <rect x="64" y="64" width="1072" height="502" filter="url(#pulp)" opacity=".14"/>
+    </g>
+    <g stroke="#e8be74" fill="none">
+      <path stroke-width="3" d="M111 85H867V545H111q-7-21-26-26V363a52 52 0 0 0 0-96V111q20-6 26-26Z"/>
+      <path d="M118 93H859V537H118q-10-20-25-24V369a60 60 0 0 0 0-108V117q16-6 25-24Z"/>
+      <path d="M169 146H308M652 146H791" stroke-width="2"/>
+    </g>
+    <use xlink:href="#spark" x="151" y="146"/>
+    <use xlink:href="#spark" x="809" y="146"/>
+    <text x="480" y="154" font-family="Courier New, monospace" font-size="25" letter-spacing="3" fill="#f5ce87" font-weight="bold">GENERAL ADMISSION</text>
+    <text x="479" y="263" font-family="Times New Roman, serif" font-weight="bold" font-size="104" fill="#fff3d7" letter-spacing="-5">Aidan’s Museum</text>
+    <text x="480" y="321" font-family="Georgia, serif" font-style="italic" font-size="35" fill="#ffeac0">A collection of curious web experiments</text>
+
+    <g transform="translate(247 432) rotate(-5)">
+      <use xlink:href="#mount"/>
+      <image x="-100" y="-68" width="200" height="137" xlink:href="../thumbnails/covert.svg"/>
+      <use xlink:href="#tape" y="-74"/>
+    </g>
+    <g transform="translate(478 436) rotate(3)">
+      <use xlink:href="#mount"/>
+      <image x="-100" y="-68" width="200" height="137" xlink:href="../thumbnails/cloth-physics.svg"/>
+      <use xlink:href="#tape" transform="translate(3 -74) rotate(9)"/>
+    </g>
+    <g transform="translate(710 431) rotate(-4)">
+      <use xlink:href="#mount"/>
+      <image x="-100" y="-68" width="200" height="137" xlink:href="../thumbnails/rsvp-reader.svg"/>
+      <use xlink:href="#tape" y="-74"/>
+    </g>
+
+    <!-- Perforated ticket stub -->
+    <path d="M894 85V551" stroke="#b39363" stroke-width="5" stroke-dasharray="8 9"/>
+    <path d="M919 85H1091q5 20 24 26V267a52 52 0 0 0 0 96V519q-19 6-26 26H919Z" stroke="#967346" stroke-width="2" fill="none"/>
+    <image x="936" y="128" width="163" height="82" xlink:href="museum.svg"/>
+    <image x="903" y="251" width="199" height="119" transform="rotate(-15 1003 310)" xlink:href="admit.svg"/>
+    <rect x="947" y="427" width="141" height="51" fill="url(#bars)"/>
+    <text x="1018" y="509" font-family="Courier New, monospace" font-size="19" font-weight="bold" letter-spacing="2.3" fill="#403221">Nº 000001</text>
+  </g>
+</svg>

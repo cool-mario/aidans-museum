@@ -3,6 +3,7 @@
   --paper: #dbaa75;
   --ink: #2c2016;
   --muted: #48301d;
+  --caption: #695643;
   --rule: #825832;
   --accent: #762718;
   --mount: #fffaea;
@@ -15,6 +16,7 @@
   --paper: #162823;
   --ink: #f4e6c9;
   --muted: #dbcbad;
+  --caption: #c9bea6;
   --rule: #968560;
   --accent: #e9b76f;
   --mount: #293c34;
@@ -95,7 +97,12 @@ h2 svg { width:24px; transform:rotate(-6deg) }
 @media (any-hover:hover) {
   .card.ready:hover .strip { transform:translateY(-100%); transition-delay:.08s }
 }
-.name { display:block; padding:18px 4px 7px; text-align:center; font:bold clamp(1.6rem,2.4vw,2.1rem)/1.1 Georgia,serif; letter-spacing:-.045em; overflow-wrap:anywhere }
+.name { display:block; padding:15px 3px 0; text-align:left; font:bold clamp(1.6rem,2.4vw,2.1rem)/1.1 Georgia,serif; letter-spacing:-.045em; overflow-wrap:anywhere }
+.subtitle {
+  display:block; margin:5px 3px 7px; color:var(--caption);
+  font:clamp(.95rem, 5cqi, 1.05rem)/1.38 Georgia, serif;
+  text-wrap:pretty; overflow-wrap:anywhere;
+}
 [data-style="cloth"] .name { font-style:italic }
 [data-style="covert"] .name { font: bold clamp(1.5rem,2.3vw,2.05rem)/1.1 var(--mono); text-transform:uppercase; letter-spacing:.08em }
 [data-style="reader"] .name { font-weight:normal }
@@ -121,7 +128,7 @@ footer svg { width:230px; stroke-width:1.3; fill:currentColor }
   #surprise { font-size:12px; gap:5px; padding:9px 7px }
   #collection { grid-template-columns:1fr; max-width:415px; margin:auto; row-gap:42px }
   .card { padding:10px }
-  .name { font-size:1.8rem; padding-block:15px 5px }
+  .name { font-size:1.8rem }
 }
 @media (prefers-reduced-motion:reduce) {
   .card, .card .strip { transition:none }

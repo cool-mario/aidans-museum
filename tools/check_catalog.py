@@ -47,6 +47,8 @@ for item in entries:
     key = item["id"]
     if key in ids or not re.fullmatch("[a-z0-9-]+", key) or not item["title"].strip():
         errors.append(f"Check the ID and title of {key}")
+    if not isinstance(item.get("subtitle"), str) or not item["subtitle"].strip():
+        errors.append(f"Add a short subtitle for {key} in projects.js")
     ids.add(key)
     for field in ["thumbnail", "preview"]:
         if field == "preview" and not item.get(field):
@@ -72,4 +74,4 @@ for sheet in (ROOT / "assets/css").glob("*.css"):
             resolve(sheet.relative_to(ROOT).as_posix(), url.strip("\"'"))
 if errors:
     raise SystemExit("\n".join(errors))
-print(f"Checked {len(entries)} catalog entries, local links, return paths, and SVG assets.")
+print(f"Checked {len(entries)} catalog entries, subtitles, local links, return paths, and SVG assets.")

@@ -41,7 +41,10 @@ function addExhibit(project, index) {
     }
   }
   link.querySelector('.name').textContent = project.title;
+  link.querySelector('.subtitle').textContent = project.subtitle || project.description || '';
   if (project.description) {
+    // Keep the link name short and let the fuller description explain the project.
+    link.setAttribute('aria-label', project.title);
     const description = link.querySelector('.description');
     description.id = project.id + '-description';
     description.textContent = project.description;
@@ -50,7 +53,7 @@ function addExhibit(project, index) {
   grid.append(link);
 }
 
-// A tap on the illustration previews it. A second tap or the title opens the project.
+// A tap on the illustration previews it. A second tap or either text line opens it.
 let touchedCard;
 document.addEventListener('pointerdown', event => {
   const card = event.target.closest('.card');

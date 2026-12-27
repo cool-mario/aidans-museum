@@ -30,7 +30,7 @@
   <script>
     // Reserve space for each extra row even when local file origins isolate the frames.
     const rows = Math.ceil(projects.length / 3);
-    document.documentElement.style.setProperty('--height', 900 + Math.max(0, rows - 1) * 370);
+    document.documentElement.style.setProperty('--height', 940 + Math.max(0, rows - 1) * 420);
     const resize = new ResizeObserver(entries => {
       for (const {target, contentRect} of entries) {
         target.firstElementChild.style.transform = 'scale(' + contentRect.width / 1320 + ')';

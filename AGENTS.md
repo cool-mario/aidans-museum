@@ -64,8 +64,13 @@ backend for a new card. Use projects.js for catalog examples and README.md for l
 6. **Register once.** Append a JSON object to the `const projects = [...];`
    array in `projects.js`. Keep double quotes, no trailing commas and no
    comments inside the array. Include a unique lowercase hyphenated `id`,
-   short `title`, `url`, `thumbnail`, `preview` and an accessible one-sentence
+   short `title`, `subtitle`, `url`, `thumbnail`, `preview` and an accessible one-sentence
    `description`. Use paths relative to the homepage starting with `./`.
+   Use Aidan’s exact subtitle when supplied. Otherwise draft a short, playful
+   line about what visitors can do and flag it for review. Aim for one or
+   two lines on the card. Keep the more descriptive screen reader text in
+   `description`. The renderer displays `subtitle` in a muted serif below the
+   left-aligned title. Edit the wording only in `projects.js`.
    An optional `style` selects a scoped `[data-style="…"] .name` rule in
    `assets/css/museum.css`. Keep titles legible at the smallest card width.
    The grid, theme comparison, preview loading and Surprise me use the catalog.
@@ -82,7 +87,8 @@ backend for a new card. Use projects.js for catalog examples and README.md for l
   themes and `index.html` for saved preference. Scroll to later rows. Verify
   the illustration slides up to reveal the correct preview on hover and
   keyboard focus, Enter opens it, the first touch previews, a second touch
-  or title tap opens, and reduced motion works. Test the new app’s primary
+  or a tap on the title or subtitle opens the project, and reduced motion works.
+  Check subtitle contrast and wrapping in both themes. Test the new app’s primary
   action, Archive return link and one existing card. Check for clipped
   titles, missing assets and console errors.
 - The catalog checker does not render SVGs or test interactions. If browser
