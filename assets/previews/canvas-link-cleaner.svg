@@ -183,7 +183,7 @@
   }
 
   .output-box a { color: var(--green); }
-  .output-box ol, .output-box ul { padding-left: 1.4em; }
+  .edit-box ol, .edit-box ul { padding-left: 1.4em; }
   .output-box li { margin-bottom: 4px; }
 
 
@@ -323,12 +323,12 @@ header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
     <div class="step-num">I</div>
     <span>Paste your Canvas content here</span>
   </div>
-  <div id="input" class="edit-box" data-placeholder="Paste directly from Canvas — your links and numbered list will be preserved…"/>
+  <div id="input" class="edit-box" role="textbox" aria-multiline="true" aria-label="Canvas study list" data-placeholder="Paste directly from Canvas — your links and numbered list will be preserved…"/>
 
   <div class="btn-row">
-    <button class="btn-primary">Clean ✦</button>
-    <button class="btn-secondary">Clear all</button>
-    <span class="status" id="status-top"/>
+    <button class="btn-primary" id="clean">Clean ✦</button>
+    <button class="btn-secondary" id="clear">Clear all</button>
+    <span class="status" role="status" id="status-top"/>
   </div>
 
   <div class="divider">
@@ -341,11 +341,11 @@ header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
     <div class="step-num">II</div>
     <span>Cleaned result — copy and paste into Google Docs</span>
   </div>
-  <div id="output" class="edit-box output-box"/>
+  <div id="output" class="edit-box output-box" role="textbox" aria-multiline="true" aria-label="Cleaned study list"/>
 
   <div class="btn-row">
-    <button class="btn-primary">Copy result ✦</button>
-    <span class="status" id="status-bottom"/>
+    <button class="btn-primary" id="copy">Copy result ✦</button>
+    <span class="status" role="status" id="status-bottom"/>
   </div>
 </main>
 

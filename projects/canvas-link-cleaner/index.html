@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Archivist — Canvas Link Cleaner</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&display=swap" rel="stylesheet">
@@ -186,7 +187,7 @@
   }
 
   .output-box a { color: var(--green); }
-  .output-box ol, .output-box ul { padding-left: 1.4em; }
+  .edit-box ol, .edit-box ul { padding-left: 1.4em; }
   .output-box li { margin-bottom: 4px; }
 
   /* ── Divider ── */
@@ -316,14 +317,14 @@
   <div
     id="input"
     class="edit-box"
-    contenteditable="true"
+    role="textbox" aria-multiline="true" aria-label="Canvas study list"
     data-placeholder="Paste directly from Canvas — your links and numbered list will be preserved…"
   ></div>
 
   <div class="btn-row">
-    <button class="btn-primary" onclick="clean()">Clean ✦</button>
-    <button class="btn-secondary" onclick="clearAll()">Clear all</button>
-    <span class="status" id="status-top"></span>
+    <button class="btn-primary" id="clean">Clean ✦</button>
+    <button class="btn-secondary" id="clear">Clear all</button>
+    <span class="status" role="status" id="status-top"></span>
   </div>
 
   <div class="divider">
@@ -337,11 +338,11 @@
     <div class="step-num">II</div>
     <span>Cleaned result — copy and paste into Google Docs</span>
   </div>
-  <div id="output" class="edit-box output-box" contenteditable="true"></div>
+  <div id="output" class="edit-box output-box" role="textbox" aria-multiline="true" aria-label="Cleaned study list"></div>
 
   <div class="btn-row">
-    <button class="btn-primary" onclick="copyOut()">Copy result ✦</button>
-    <span class="status" id="status-bottom"></span>
+    <button class="btn-primary" id="copy">Copy result ✦</button>
+    <span class="status" role="status" id="status-bottom"></span>
   </div>
 </main>
 
@@ -349,82 +350,6 @@
   Made for art history study &nbsp;·&nbsp; removes "Links to an external site." from Canvas pastes
 </footer>
 
-<script>
-  function clean() {
-    const input = document.getElementById('input');
-    const output = document.getElementById('output');
-
-    if (!input.innerHTML.trim() || !input.textContent.trim()) {
-      setStatus('status-top', 'Paste something first.');
-      return;
-    }
-
-    const clone = input.cloneNode(true);
-
-    clone.querySelectorAll('a').forEach(a => {
-      const cleaned = (a.textContent || '')
-        .replace(/Links to an external site\.?/g, '')
-        .replace(/,\s*$/, '')
-        .trim();
-      if (cleaned) {
-        a.textContent = cleaned;
-      } else {
-        a.remove();
-      }
-    });
-
-    clone.querySelectorAll('img').forEach(img => {
-      const alt = img.getAttribute('alt') || '';
-      const src = img.getAttribute('src') || '';
-      if (alt.includes('external') || src.includes('external')) img.remove();
-    });
-
-    let html = clone.innerHTML;
-    html = html
-      .replace(/Links to an external site\.?/gi, '')
-      .replace(/,\s*(<\/a>)/gi, '$1')
-      .replace(/&nbsp;Links to an external site\.?/gi, '');
-
-    output.innerHTML = html;
-    setStatus('status-top', 'Done — see cleaned result below.');
-  }
-
-  function copyOut() {
-    const output = document.getElementById('output');
-    if (!output.textContent.trim()) {
-      setStatus('status-bottom', 'Nothing to copy yet.');
-      return;
-    }
-    const sel = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(output);
-    sel.removeAllRanges();
-    sel.addRange(range);
-    try {
-      const ok = document.execCommand('copy');
-      sel.removeAllRanges();
-      if (ok) {
-        setStatus('status-bottom', 'Copied — paste into Google Docs.');
-        setTimeout(() => setStatus('status-bottom', ''), 3500);
-      } else {
-        setStatus('status-bottom', 'Select the text above and copy manually.');
-      }
-    } catch(e) {
-      sel.removeAllRanges();
-      setStatus('status-bottom', 'Select the text above and copy manually.');
-    }
-  }
-
-  function clearAll() {
-    document.getElementById('input').innerHTML = '';
-    document.getElementById('output').innerHTML = '';
-    setStatus('status-top', '');
-    setStatus('status-bottom', '');
-  }
-
-  function setStatus(id, msg) {
-    document.getElementById(id).textContent = msg;
-  }
-</script>
+<script src="./cleaner.js"></script>
 </body>
 </html>

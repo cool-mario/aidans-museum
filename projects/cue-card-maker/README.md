@@ -29,16 +29,16 @@ Everything happens client-side, in one `<script>` IIFE. On every edit, the whole
 4. **Each line is analyzed — `extractLineInfo()`**
    For one line's nodes, this walks every text node and, using `isBoldNode()`, sorts characters into:
    - `fullText` — the whole line, plain, whitespace-collapsed.
-   - `runs` — an array of just the bold *substrings*, in order (e.g. `["sophomore", "three-person", "Research & Creativity Showcase", …]`). Consecutive bold text merges into one run; a run breaks wherever non-bold text interrupts it.
+   - `runs` — an array of just the bold *substrings*, in order (e.g. `["campus science fair", "ducks prefer jazz", "Waffles"]`). Consecutive bold text merges into one run; a run breaks wherever non-bold text interrupts it.
 
 5. **Lines become cards — `buildCards()`**
    The list of lines is turned into a list of card objects, each shaped like `{ title: string|null, body: string[] }`:
    - A line matching `/^([^:]{1,60}):\s*(.*)$/` (a short label, a colon, then optionally more text) **starts a new card**. The label becomes `title`. If there's text after the colon, its bold runs are joined with `" • "` and pushed as the card's first body line. This is what lets both of these work:
      ```
      Situation:
-     During my sophomore year…            → title "Situation", body from the next line
+     For the campus science fair…            → title "Situation", body from the next line
 
-     Situation: I consider consistency…   → title "Situation", body from the same line
+     Situation: For the campus science fair…   → title "Situation", body from the same line
      ```
    - Any other non-blank line just appends a body line to the *current* card (its bold runs joined with `" • "`, or the plain text if it has no bold at all).
    - A blank line closes the current card, so the next non-blank line starts a fresh (possibly untitled) one.
