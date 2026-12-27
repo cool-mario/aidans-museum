@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Component viewer · Aidan’s Museum</title>
+  <link rel="icon" href="./assets/illustrations/museum.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/museum.css">
+  <link rel="stylesheet" href="./assets/css/back-button.css">
+  <script>
+    // Preview themes without reading or changing the museum's saved preference.
+    document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  </script>
+  <script defer src="./projects.js"></script>
+  <script defer src="./assets/js/museum.js"></script>
+  <style>
+    /* Prototype. The live homepage does not load these rules. */
+    :root {
+      --pace:1; --fade:calc(460ms * var(--pace));
+      --dissolve:var(--fade) cubic-bezier(.4,0,.2,1);
+      --slide:calc(490ms * var(--pace)) cubic-bezier(.28,.02,.16,1.09);
+    }
+    [data-speed="slow"] { --pace:3 }
+    [data-speed="off"] *, [data-speed="off"] *::before, [data-speed="off"] *::after {
+      transition:none !important;
+    }
+    body { isolation:isolate; transition:background-color var(--dissolve), color var(--dissolve) }
+    [data-theme="light"] body { background-image:none }
+    /* Fade the cork texture independently. A background-image swap would pop. */
+    body::before {
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+      background:url(./assets/illustrations/cork.svg), radial-gradient(ellipse at 50% 35%, #ffe1a842, #8c51181c);
+      opacity:1; transition:opacity var(--dissolve);
+    }
+    [data-theme="dark"] body::before { opacity:0 }
+    :root body::after { mix-blend-mode:overlay; transition:opacity var(--dissolve) }
+    .sheet { transition:border-color var(--dissolve), outline-color var(--dissolve) }
+    .emblem { transition:filter var(--dissolve) }
+    .subtitle, .kicker, .hint, footer { transition:color var(--dissolve) }
+    .rule, .picture { transition:background-color var(--dissolve) }
+    .card {
+      transition:transform calc(.22s * var(--pace)) ease, box-shadow calc(.22s * var(--pace)) ease,
+        background-color var(--dissolve);
+    }
+    .card .strip { transition-duration:calc(.38s * var(--pace)) }
+    [data-speed="off"] .card:is(:hover,:focus-visible) { transform:rotate(var(--tilt)) }
+    [data-previews="true"] .card.ready .strip { transform:translateY(-100%) }
+
+    /* A single disc travels behind two stationary icons, even on rapid reversals. */
+    button.switch {
+      --disc:34px; --gap:3px; --rim:3px;
+      position:relative; isolation:isolate; gap:var(--gap); padding:var(--rim);
+      border:1.5px solid var(--muted); border-radius:100px;
+      box-shadow:inset 0 1px 3px var(--shadow);
+      transition:border-color var(--dissolve), box-shadow var(--dissolve);
+    }
+    #theme.switch { position:relative; inset:auto; gap:var(--gap); padding:var(--rim) }
+    .switch::before {
+      content:""; position:absolute; left:var(--rim); top:var(--rim); z-index:-1;
+      width:var(--disc); height:var(--disc); border-radius:50%; background:var(--ink);
+      transition:transform var(--slide), background-color var(--dissolve);
+    }
+    [data-theme="dark"] .switch::before { transform:translateX(calc(100% + var(--gap))) }
+    .switch:is(#theme,#sample) svg:nth-child(n) {
+      width:var(--disc); height:var(--disc); padding:calc(var(--disc) * .18);
+      stroke-width:2; background:transparent;
+    }
+    .switch:is(#theme,#sample) svg:first-child { color:#fff1d3 }
+    .switch:is(#theme,#sample) svg:last-child { color:#1b2a22 }
+    .switch:hover { border-color:var(--accent) }
+    #sample { --disc:66px; --gap:6px; --rim:6px; border-width:2px }
+    #sample svg { stroke-width:1.6 }
+    @media(max-width:640px) {
+      #theme.switch { --disc:28px; --gap:0px }
+      #sample { --disc:52px; --gap:4px; --rim:5px }
+    }
+
+    /* Workbench layout */
+    .sheet { padding:clamp(20px,3.6vw,52px) 5% 34px }
+    header { display:flex; align-items:center; gap:18px; text-align:left; margin-bottom:38px }
+    .emblem { width:108px; margin:0; flex:none }
+    .kicker, legend {
+      color:var(--accent); text-transform:uppercase; letter-spacing:.13em;
+      font: bold .82rem/1.3 var(--mono);
+    }
+    h1 { margin:3px 0 0; font-size:clamp(2.3rem,4.5vw,3.75rem); letter-spacing:-.05em }
+    .actions { margin-left:auto; display:flex; gap:20px; align-items:center }
+    footer a.archive-link { display:none }
+    .sheet a.archive-link { font:bold .9rem var(--mono); border-color:var(--rule); color:var(--ink) }
+    .sheet a.archive-link:hover { background:var(--mount) }
+    .bench {
+      --tape:-4deg; background:var(--mount); position:relative; display:grid;
+      grid-template-columns:minmax(0,1fr) clamp(300px,32%,380px);
+      box-shadow:0 2px 2px var(--shadow), 1px 6px 13px -3px var(--shadow);
+      border:1px solid #6d5d423b; margin-bottom:42px;
+      transition:background-color var(--dissolve), box-shadow var(--dissolve);
+    }
+    .bench::before {
+      content:""; position:absolute; inset:0; background:url(./assets/illustrations/grain.svg);
+      pointer-events:none; opacity:.12; mix-blend-mode:multiply;
+    }
+    .bench::after {
+      content:""; position:absolute; top:-12px; left:8%; width:108px; height:29px;
+      background:repeating-linear-gradient(90deg,#fff1 0 2px,#725c2710 2px 3px),#d9c693c9;
+      transform:rotate(var(--tape)); clip-path:polygon(0 0,100% 0,98% 20%,100% 44%,98% 65%,100% 100%,0 100%,2% 82%,0 64%,2% 45%,0 20%,2% 9%);
+    }
+    .stage {
+      position:relative; isolation:isolate; display:grid; align-content:center; justify-items:center;
+      gap:15px; min-height:246px; margin:12px; border:1px solid color-mix(in srgb,var(--rule) 56%,transparent);
+      overflow:hidden; transition:border-color var(--dissolve);
+    }
+    .stage h2 { text-transform:none; font:bold 2.1rem/1.1 Georgia,serif; letter-spacing:-.045em }
+    .stage p { margin:0; font:italic 1rem/1.3 Georgia,serif; color:var(--caption) }
+    .land { position:absolute; bottom:0; width:34%; height:auto; z-index:-1; color:var(--muted); transition:color var(--dissolve) }
+    .day { left:0 }
+    .night { right:0 }
+    .celestial { fill:var(--accent); transition:fill var(--dissolve) }
+    .playback {
+      display:flex; flex-direction:column; justify-content:center; padding:28px clamp(18px,2.7vw,42px); gap:22px;
+      margin:12px 0; border-left:2px dashed color-mix(in srgb,var(--rule) 45%,transparent);
+      transition:border-color var(--dissolve);
+    }
+    fieldset { padding:0; margin:0; min-width:0; border:0 }
+    legend { padding:0; margin-bottom:12px; transition:color var(--dissolve) }
+    .speeds { display:flex; border-radius:4px; border:1px solid var(--rule); transition:border-color var(--dissolve) }
+    .speeds label { position:relative; flex:1; text-align:center; cursor:pointer }
+    .speeds input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer }
+    .speeds span {
+      min-height:42px; padding:9px 4px; display:grid; align-items:center; border-radius:2px;
+      font:bold .9rem/1 var(--mono);
+    }
+    .speeds input:checked + span { background:var(--ink); color:var(--mount) }
+    .speeds input:focus-visible + span { outline:3px solid var(--accent); outline-offset:3px }
+    .speeds input:hover:not(:checked) + span { text-decoration:underline; text-underline-offset:4px }
+    .speeds input:disabled + span { opacity:.5 }
+    .control {
+      gap:9px; justify-content:center; border-radius:4px; padding:10px 14px;
+      font:bold .9rem/1.2 var(--mono); color:var(--accent); border:1.5px solid currentColor;
+    }
+    .control svg { width:18px; height:18px }
+    #replay { min-height:44px }
+    :is(.control,#surprise):hover:not(:disabled), .control[aria-pressed="true"] {
+      background:var(--accent); color:var(--mount); border-color:var(--accent);
+    }
+    #replay:disabled { opacity:.5; cursor:default }
+    :is(.speeds span, .control, #surprise, a.archive-link) {
+      transition:background-color var(--dissolve),color var(--dissolve),border-color var(--dissolve);
+    }
+    .toolbar { gap:16px; flex-wrap:wrap; margin-bottom:34px }
+    .toolbar .control { border-color:transparent; color:var(--ink) }
+    .toolbar .control[aria-pressed="true"] { color:var(--mount) }
+    .hint { color:var(--muted); line-height:1.45; text-align:center; margin:36px auto 0; font-style:italic }
+    footer { margin-top:22px }
+    @media(max-width:960px) {
+      .bench { grid-template-columns:1fr }
+      .playback { margin:0 12px 12px; padding:18px 3%; flex-direction:row; flex-wrap:wrap; align-items:end; border-left:none; border-top:1px dashed var(--rule) }
+      #reduced { flex-basis:100% }
+      fieldset { flex:1; max-width:345px }
+      .land { width:min(34%,260px) }
+      header { gap:10px }
+      .actions { gap:10px }
+      .emblem { width:78px }
+    }
+    @media(max-width:680px) {
+      header { flex-wrap:wrap; margin-bottom:26px; gap:9px }
+      .emblem { display:none }
+      .kicker { font-size:11px }
+      h1 { font-size:clamp(1.42rem,6.5vw,2.15rem) }
+      .actions a.archive-link { display:none }
+      footer a.archive-link { display:inline-flex }
+      footer svg { display:none }
+      .stage { min-height:222px; margin:8px; gap:14px }
+      .stage h2 { font-size:1.65rem }
+      .stage p { font-size:.91rem }
+      .land { width:31% }
+      .playback { flex-direction:column; align-items:stretch; margin:0 8px 8px; padding:16px 8px 10px; gap:12px }
+      fieldset { max-width:none }
+      .bench { margin-bottom:26px }
+      .bench::after { width:68px; height:22px; top:-9px }
+      .toolbar { gap:10px; margin-bottom:28px }
+      .toolbar h2 { width:100% }
+      .toolbar .rule { display:none }
+      .toolbar .control { font-size:12px; padding:9px 4px; gap:5px }
+      #surprise { margin-left:auto }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *, *::before, *::after { transition:none !important }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <img class="emblem" src="./assets/illustrations/museum.svg" width="200" height="100" alt="">
+      <div>
+        <div class="kicker">Aidan’s Museum</div>
+        <h1>Component viewer</h1>
+      </div>
+      <div class="actions">
+        <a class="archive-link" href="./index.html" target="_blank" rel="noopener">← Archive</a>
+        <button class="switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch between light and dark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2a9 9 0 0 1-11-11A9 9 0 1 0 20.5 14.2Z"/></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="bench" aria-labelledby="switch-heading">
+        <div class="stage">
+          <h2 id="switch-heading">Theme switch</h2>
+          <button class="switch" id="sample" role="switch" aria-label="Dark mode, enlarged" aria-checked="false"></button>
+          <p class="hint">Try either switch</p>
+
+          <!-- A pair of small landscape engravings on the test card. -->
+          <svg class="land day" viewBox="0 0 250 226" aria-hidden="true">
+            <defs>
+              <pattern id="hatch" width="5" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(33)">
+                <path d="M0 0V6" stroke-width="2"/>
+              </pattern>
+              <pattern id="etch" width="7" height="4" patternUnits="userSpaceOnUse">
+                <path d="M0 1H7" stroke-width="1.2"/>
+              </pattern>
+              <g id="fir" fill="currentColor" stroke-width="1">
+                <path d="M0 1Q-3 15-8 19l5-1-10 13 8-3q-4 10-12 14l10-2-14 15 15-4-17 15 21-5v12h4V61l20 4L7 51l14 4L8 40l10 3L6 28l8 4L3 17l6 3Z"/>
+              </g>
+              <path id="star" d="M0-10Q1-1 7 0 1 1 0 10-1 1-7 0-1-1 0-10Z" fill="currentColor" stroke="none"/>
+            </defs>
+            <g stroke-width="1.3" transform="translate(74 77)">
+              <circle r="26" class="celestial" stroke="none"/>
+              <circle r="29"/>
+              <g id="beams">
+                <path d="M0-34V-63M6-33l3-15m5 17 9-22m-3 25 9-11m-4 16 19-18m-15 24 11-6m-8 12 26-10m-24 16 13-2"/>
+              </g>
+              <use href="#beams" transform="rotate(90)"/>
+              <use href="#beams" transform="rotate(180)"/>
+              <use href="#beams" transform="rotate(270)"/>
+            </g>
+            <path d="M147 56q10-1 13 5 1-7 12-11m-37-5q5 0 8 4 1-4 7-7m17 30q7 0 9 4 2-6 8-6"/>
+            <path d="M0 107l30-13 20 19 13-5 25 16 29-20 20 21 13-3 42 35-192 14Z" fill="var(--mount)" style="transition:fill var(--dissolve)"/>
+            <path d="M117 104l-8 22-7 1-10 18 38-12-13 11 49 10-25-16-12-9-4-11Zm-54 4-6 25-27-39-14 30 26 21 46-15Z" fill="url(#hatch)" stroke-width="1"/>
+            <path d="M0 109q47 3 80 31t85 17l-42 33H0Z" fill="currentColor" stroke-width="1"/>
+            <path d="M0 154h183m-34 6h49m-35 5h22m-93 4h63m4 0h10m-37 5h63m-24 6h34m-89 3h35m-15 6h43" stroke-width="1.4"/>
+            <path d="M0 161q66-2 118 27t111 39H0Z" fill="url(#etch)"/>
+            <path d="M0 182q63-13 140 34l98 11H0Z" fill="currentColor"/>
+            <use href="#fir" transform="translate(12 68) scale(1.7)"/>
+            <use href="#fir" transform="translate(47 104) scale(1.3)"/>
+            <use href="#fir" transform="translate(80 139) scale(.85)"/>
+            <use href="#fir" transform="translate(100 161) scale(.6)"/>
+          </svg>
+          <svg class="land night" viewBox="0 0 250 226" aria-hidden="true">
+            <path class="celestial" stroke="none" d="M168 25a37 37 0 1 0 36 50q-51 12-36-50Z"/>
+            <path d="M155 25c-33 8-38 64-1 73m5 2 11 2m0-65q-4 32 30 34" stroke-width="1.3"/>
+            <use href="#star" x="86" y="74"/>
+            <use href="#star" x="65" y="113"/>
+            <use href="#star" x="204" y="42"/>
+            <use href="#star" transform="translate(116 24) scale(.6)"/>
+            <use href="#star" transform="translate(109 104) scale(.55)"/>
+            <use href="#star" transform="translate(230 80) scale(.7)"/>
+            <path d="M105 51h.1m-37 5h.1m122-37h.1m-78 63h.1m110-52h.1m-83 84h.1m-55-10h.1m-44 40h.1" stroke-width="3.4"/>
+            <path d="m0 226 48-29 22-28 9-4 21-29 15 13 19-23 10 11 36-32 19 16 51-28"/>
+            <path d="m58 210 51-61-9-13-4 20-19 11-6 12Zm57-35 19-49-2 25 11-6-13 30Zm65-70-33 63 23-11 8-27 15 9Z" fill="url(#hatch)" stroke-width="1"/>
+            <path d="M250 128q-58 3-98 36l-30 7q-54 41-122 55h250Z" fill="url(#etch)"/>
+            <path d="M250 144q-21-1-49 17l-51 18-23 19-59 16-51 12h233Z" fill="currentColor"/>
+            <use href="#fir" transform="translate(238 47) scale(1.75)"/>
+            <use href="#fir" transform="translate(204 97) scale(1.25)"/>
+            <use href="#fir" transform="translate(171 127) scale(.93)"/>
+            <use href="#fir" transform="translate(143 153) scale(.68)"/>
+            <use href="#fir" transform="translate(116 164) scale(.53)"/>
+          </svg>
+        </div>
+        <div class="playback">
+          <fieldset>
+            <legend>Motion</legend>
+            <div class="speeds">
+              <label><input type="radio" name="speed" value="normal" checked><span>Normal</span></label>
+              <label><input type="radio" name="speed" value="slow"><span>Slow</span></label>
+              <label><input type="radio" name="speed" value="off"><span>Off</span></label>
+            </div>
+          </fieldset>
+          <button id="replay" class="control" title="Switch themes and back">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>
+            <span>Replay switch</span>
+          </button>
+          <span id="reduced" hidden>Motion is off in your device settings.</span>
+        </div>
+      </section>
+      <div class="toolbar">
+        <h2 id="heading">
+          <svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 7V4h9l2 3h10v3M1 9l2 12h20l2-12zM9 13h8"/></svg>
+          Project cards
+        </h2>
+        <div class="rule"></div>
+        <button id="previews" class="control" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Show previews
+        </button>
+        <button id="surprise" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-14 12 12)"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 7.5h.1m9 0h.1M12 12h.1m-4.6 4.5h.1m9 0h.1" stroke-width="3"/></g></svg>
+          Surprise me
+        </button>
+      </div>
+      <div id="collection" aria-labelledby="heading"></div>
+      <p id="error" role="alert" hidden>The exhibit list couldn’t load. Check that projects.js is available and contains a valid list.</p>
+      <noscript>Enable JavaScript to open the exhibit catalog.</noscript>
+      <template id="exhibit">
+        <a class="card" target="_blank" rel="noopener">
+          <div class="picture">
+            <div class="strip">
+              <img alt="" width="600" height="410">
+            </div>
+          </div>
+          <span class="name"></span>
+          <span class="subtitle"></span>
+          <span class="description" hidden></span>
+        </a>
+      </template>
+      <p class="hint">Hover, focus or tap an illustration to preview it. Projects open in a new tab.</p>
+    </main>
+    <footer>
+      <a class="archive-link" href="./index.html" target="_blank" rel="noopener">← Archive</a>
+      <svg aria-hidden="true" viewBox="0 0 250 32"><path d="M3 16l95-1m54 1 95 1M100 16l5-3 5 3-5 3zm40 0 5-3 5 3-5 3zM125 2q1 13 11 14-10 1-11 14-1-13-11-14 10-1 11-14Z"/></svg>
+    </footer>
+  </div>
+  <script>
+    const root = document.documentElement;
+    const small = document.querySelector('#theme');
+    const large = document.querySelector('#sample');
+    const replay = document.querySelector('#replay');
+    const previews = document.querySelector('#previews');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const speeds = document.querySelectorAll('[name="speed"]');
+    large.append(...Array.from(small.children, icon => icon.cloneNode(true)));
+
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      for (const button of [small, large]) {
+        button.setAttribute('aria-checked', String(theme === 'dark'));
+      }
+    }
+    function flip() {
+      setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
+    }
+    setTheme(root.dataset.theme);
+
+    let returnTimer, finishTimer;
+    function stopReplay() {
+      clearTimeout(returnTimer);
+      clearTimeout(finishTimer);
+      replay.querySelector('span').textContent = 'Replay switch';
+      returnTimer = null;
+    }
+    for (const button of [small, large]) {
+      button.addEventListener('click', () => {
+        stopReplay();
+        flip();
+      });
+    }
+    replay.addEventListener('click', () => {
+      if (returnTimer) return stopReplay();
+      const start = root.dataset.theme;
+      const duration = root.dataset.speed === 'slow' ? 1470 : 490;
+      replay.querySelector('span').textContent = 'Stop replay';
+      flip();
+      returnTimer = setTimeout(() => {
+        setTheme(start);
+        finishTimer = setTimeout(stopReplay, duration);
+      }, duration + 400);
+    });
+
+    let selectedSpeed = document.querySelector('[name="speed"]:checked').value;
+    function updateMotion() {
+      stopReplay();
+      root.dataset.speed = reduced.matches ? 'off' : selectedSpeed;
+      for (const speed of speeds) {
+        speed.disabled = reduced.matches;
+        speed.checked = speed.value === root.dataset.speed;
+      }
+      replay.disabled = root.dataset.speed === 'off';
+      document.querySelector('#reduced').hidden = !reduced.matches;
+    }
+    speeds.forEach(speed => speed.addEventListener('change', () => {
+      selectedSpeed = speed.value;
+      updateMotion();
+    }));
+    reduced.addEventListener('change', updateMotion);
+    updateMotion();
+
+    previews.addEventListener('click', () => {
+      const visible = root.dataset.previews !== 'true';
+      root.dataset.previews = String(visible);
+      previews.setAttribute('aria-pressed', String(visible));
+    });
+  </script>
+</body>
+</html>
