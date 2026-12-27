@@ -15,64 +15,18 @@
   <script defer src="./projects.js"></script>
   <script defer src="./assets/js/museum.js"></script>
   <style>
-    /* Prototype. The live homepage does not load these rules. */
-    :root {
-      --pace:1; --fade:calc(460ms * var(--pace));
-      --dissolve:var(--fade) cubic-bezier(.4,0,.2,1);
-      --slide:calc(490ms * var(--pace)) cubic-bezier(.28,.02,.16,1.09);
-    }
+    /* The switches and theme transitions use the same styles as the homepage. */
+    .kicker, .hint { transition:color var(--dissolve) }
     [data-speed="slow"] { --pace:3 }
     [data-speed="off"] *, [data-speed="off"] *::before, [data-speed="off"] *::after {
       transition:none !important;
     }
-    body { isolation:isolate; transition:background-color var(--dissolve), color var(--dissolve) }
-    [data-theme="light"] body { background-image:none }
-    /* Fade the cork texture independently. A background-image swap would pop. */
-    body::before {
-      content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
-      background:url(./assets/illustrations/cork.svg), radial-gradient(ellipse at 50% 35%, #ffe1a842, #8c51181c);
-      opacity:1; transition:opacity var(--dissolve);
-    }
-    [data-theme="dark"] body::before { opacity:0 }
-    :root body::after { mix-blend-mode:overlay; transition:opacity var(--dissolve) }
-    .sheet { transition:border-color var(--dissolve), outline-color var(--dissolve) }
-    .emblem { transition:filter var(--dissolve) }
-    .subtitle, .kicker, .hint, footer { transition:color var(--dissolve) }
-    .rule, .picture { transition:background-color var(--dissolve) }
-    .card {
-      transition:transform calc(.22s * var(--pace)) ease, box-shadow calc(.22s * var(--pace)) ease,
-        background-color var(--dissolve);
-    }
-    .card .strip { transition-duration:calc(.38s * var(--pace)) }
     [data-speed="off"] .card:is(:hover,:focus-visible) { transform:rotate(var(--tilt)) }
     [data-previews="true"] .card.ready .strip { transform:translateY(-100%) }
 
-    /* A single disc travels behind two stationary icons, even on rapid reversals. */
-    button.switch {
-      --disc:34px; --gap:3px; --rim:3px;
-      position:relative; isolation:isolate; gap:var(--gap); padding:var(--rim);
-      border:1.5px solid var(--muted); border-radius:100px;
-      box-shadow:inset 0 1px 3px var(--shadow);
-      transition:border-color var(--dissolve), box-shadow var(--dissolve);
-    }
-    #theme.switch { position:relative; inset:auto; gap:var(--gap); padding:var(--rim) }
-    .switch::before {
-      content:""; position:absolute; left:var(--rim); top:var(--rim); z-index:-1;
-      width:var(--disc); height:var(--disc); border-radius:50%; background:var(--ink);
-      transition:transform var(--slide), background-color var(--dissolve);
-    }
-    [data-theme="dark"] .switch::before { transform:translateX(calc(100% + var(--gap))) }
-    .switch:is(#theme,#sample) svg:nth-child(n) {
-      width:var(--disc); height:var(--disc); padding:calc(var(--disc) * .18);
-      stroke-width:2; background:transparent;
-    }
-    .switch:is(#theme,#sample) svg:first-child { color:#fff1d3 }
-    .switch:is(#theme,#sample) svg:last-child { color:#1b2a22 }
-    .switch:hover { border-color:var(--accent) }
     #sample { --disc:66px; --gap:6px; --rim:6px; border-width:2px }
     #sample svg { stroke-width:1.6 }
     @media(max-width:640px) {
-      #theme.switch { --disc:28px; --gap:0px }
       #sample { --disc:52px; --gap:4px; --rim:5px }
     }
 
@@ -144,7 +98,7 @@
       background:var(--accent); color:var(--mount); border-color:var(--accent);
     }
     #replay:disabled { opacity:.5; cursor:default }
-    :is(.speeds span, .control, #surprise, a.archive-link) {
+    :is(.speeds span, .control, a.archive-link) {
       transition:background-color var(--dissolve),color var(--dissolve),border-color var(--dissolve);
     }
     .toolbar { gap:16px; flex-wrap:wrap; margin-bottom:34px }
@@ -183,9 +137,6 @@
       .toolbar .rule { display:none }
       .toolbar .control { font-size:12px; padding:9px 4px; gap:5px }
       #surprise { margin-left:auto }
-    }
-    @media(prefers-reduced-motion:reduce) {
-      *, *::before, *::after { transition:none !important }
     }
   </style>
 </head>
