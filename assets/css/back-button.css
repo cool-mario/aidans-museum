@@ -34,3 +34,25 @@ header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
 @media (max-width:720px) {
   .graph-heading .archive-link { top:12px; left:12px }
 }
+
+.planner-heading .archive-link, .converter-heading .archive-link { margin-left:auto; border-color:var(--line,var(--border)) }
+.converter-heading .archive-link { background:var(--card); margin-top:5px }
+.studio-heading .archive-link { border-color:var(--line) }
+.snow-heading .archive-link { pointer-events:auto; margin:0 auto 0 22px; background:#222d61eb; border-color:#829ed8 }
+@media (max-width:1140px) {
+  .studio-heading .hh { display:none }
+}
+@media (max-width:900px) {
+  .studio-heading:has(.archive-link) h1 { width:calc(100% - 106px) }
+}
+@media (max-width:800px) {
+  .snow-heading .archive-link { position:absolute; left:0; top:52px; margin:0 }
+}
+@media (max-width:600px) {
+  .converter-heading { flex-wrap:wrap; gap:10px }
+  .converter-heading .header-text { order:1; width:100% }
+  .converter-heading .archive-link { margin-right:auto; margin-left:0 }
+  .studio-heading { display:grid; grid-template-columns:1fr 1.1fr 1.25fr; gap:6px; padding:8px }
+  .studio-heading:has(.archive-link) h1 { grid-column:span 2; width:auto }
+  .studio-heading :is(button, select) { padding:8px 1px; font-size:clamp(12px,3.4vw,14px) }
+}

@@ -89,5 +89,45 @@ const projects = [
     "preview": "./assets/previews/force-graph-editor.svg",
     "description": "Connect ideas in a moving graph, adjust the forces between nodes, and save your map as a file.",
     "style": "graph"
+  },
+  {
+    "id": "rich-text-markdown",
+    "title": "Rich Text to Markdown",
+    "subtitle": "It works the other way too. ⇄",
+    "url": "./projects/rich-text-markdown-convert/index.html",
+    "thumbnail": "./assets/thumbnails/rich-text-markdown.svg",
+    "preview": "./assets/previews/rich-text-markdown.svg",
+    "description": "Convert formatted text to Markdown or type Markdown to see the formatted result side by side.",
+    "style": "markdown"
+  },
+  {
+    "id": "snowbound",
+    "title": "Snowbound",
+    "subtitle": "make 1 million snowballs! ⛄️❄️",
+    "url": "./projects/snowbound/index.html",
+    "thumbnail": "./assets/thumbnails/snowbound.svg",
+    "preview": "./assets/previews/snowbound.svg",
+    "description": "Drag through fresh snow to roll snowballs, stack a snowman, and change the snowfall.",
+    "style": "winter"
+  },
+  {
+    "id": "class-schedule",
+    "title": "Class Schedule",
+    "subtitle": "Consolidate all your class information into one schedule",
+    "url": "./projects/semester-planner/index.html",
+    "thumbnail": "./assets/thumbnails/class-schedule.svg",
+    "preview": "./assets/previews/class-schedule.svg",
+    "description": "Build a color-coded weekly timetable with class times, rooms, and notes, then export it as an image.",
+    "style": "planner"
+  },
+  {
+    "id": "photo-studio",
+    "title": "Photo Studio",
+    "subtitle": "Quickly make edits to your photo",
+    "url": "./projects/photostudio/index.html",
+    "thumbnail": "./assets/thumbnails/photo-studio.svg",
+    "preview": "./assets/previews/photo-studio.svg",
+    "description": "Adjust light and color, try filters, and compare a photo with the original before downloading your edit.",
+    "style": "studio"
   }
 ];
