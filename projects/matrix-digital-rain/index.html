@@ -58,6 +58,8 @@
         const ctx = canvas.getContext('2d');
         const hud = document.getElementById('hud');
         const stats = document.getElementById('stats');
+        const archiveLink = document.querySelector('.rain-heading .archive-link');
+        let archiveHideTimer;
 
         function resizeCanvas() {
             canvas.width = window.innerWidth;
@@ -186,7 +188,12 @@
             colorIndex = (colorIndex + 1) % colorModes.length;
             if (showHUD) updateHUD();
         }
-        canvas.addEventListener('click', cycleColor);
+        canvas.addEventListener('click', () => {
+            cycleColor();
+            archiveLink.classList.add('revealed');
+            clearTimeout(archiveHideTimer);
+            archiveHideTimer = setTimeout(() => archiveLink.classList.remove('revealed'), 3000);
+        });
 
         // --- KEYBOARD CONTROLS ---
         window.addEventListener('keydown', (e) => {

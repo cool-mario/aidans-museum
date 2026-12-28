@@ -58,7 +58,16 @@ header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
 }
 
 .amino-heading .archive-link { margin-left:auto; border-color:var(--line); background:var(--card) }
-.rain-heading .archive-link { position:fixed; top:20px; left:20px; color:#c5ffcf; background:#001007dc; border-color:#66ea8c99 }
+.rain-heading .archive-link {
+  position:fixed; top:20px; left:20px; color:#c5ffcf; background:#001007dc; border-color:#66ea8c99;
+  opacity:0; pointer-events:none; transition:opacity .3s ease;
+}
+.rain-heading .archive-link:is(.revealed, :focus-visible) {
+  opacity:1; pointer-events:auto; transition:none;
+}
+@media (prefers-reduced-motion:reduce) {
+  .rain-heading .archive-link { transition:none }
+}
 @media (max-width:560px) {
   .amino-heading h1 { width:100% }
   .amino-heading .archive-link { margin-left:0 }
