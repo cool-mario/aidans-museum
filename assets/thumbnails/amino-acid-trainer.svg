@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410">
   <defs>
+    <filter id="pencil">
+      <feTurbulence type="turbulence" baseFrequency=".15" numOctaves="3" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <pattern id="graph" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(4)">
-      <path d="M0 32V0h32" stroke="#dae9cf" stroke-width="2" fill="none"/>
+      <path d="M0 32V0h32" stroke="#dae9cf" stroke-width="1.5" opacity=".7" fill="none"/>
     </pattern>
     <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
       <circle cx="2" cy="2" r="1.5" fill="#21365e"/>
@@ -9,32 +13,32 @@
     <pattern id="ruled" width="25" height="25" patternUnits="userSpaceOnUse">
       <path d="M0 2H25" stroke="#95b5b9" stroke-width="1.6"/>
     </pattern>
-    <path id="card" d="M1 1L337-2 340 241 171 244 0 242Z"/>
+    <path id="card" d="M1 1Q170 5 337-2L340 241 171 244 0 242Z"/>
   </defs>
   <path fill="#78bcae" d="M0 0H600V410H0Z"/>
   <path fill="url(#graph)" d="M0 0H600V410H0Z"/>
   <path fill="url(#dots)" opacity=".5" d="M0 0h143L0 177ZM396 410L600 195v215Z"/>
-  <g stroke="#243755" stroke-width="4" stroke-linejoin="round">
-    <g transform="translate(216 39) rotate(12)">
+  <g stroke="#243755" stroke-width="6" stroke-linejoin="round">
+    <g filter="url(#pencil)" transform="translate(216 39) rotate(12)">
       <use href="#card" x="8" y="12" fill="#32555f"/>
       <use href="#card" fill="#fc8e75"/>
       <path fill="url(#dots)" stroke="none" d="M1 34h336v204H2Z"/>
-      <path d="M258 12h53m-46 9h44" stroke="#953f48" stroke-width="3"/>
     </g>
-    <g transform="translate(116 70) rotate(3)">
+    <g filter="url(#pencil)" transform="translate(116 70) rotate(3)">
       <use href="#card" x="6" y="12" fill="#233e62"/>
       <use href="#card" fill="#f9bf57"/>
-      <path d="M14 18l128-1M14 28l83-1" stroke="#7c4930" stroke-width="5"/>
     </g>
     <g transform="translate(46 130) rotate(-10)">
-      <use href="#card" x="5" y="13" fill="url(#dots)"/>
-      <use href="#card" y="6" fill="#d6b592"/>
-      <use href="#card" fill="#fff4d8"/>
+      <g filter="url(#pencil)">
+        <use href="#card" x="5" y="13" fill="url(#dots)"/>
+        <use href="#card" y="6" fill="#d6b592"/>
+        <use href="#card" fill="#fff4d8"/>
+      </g>
       <path d="M2 53h333v188H2Z" fill="url(#ruled)" stroke="none"/>
       <path d="M3 54l333-2" stroke="#dc7772" stroke-width="3"/>
       <text x="21" y="41" stroke="none" fill="#222f59" font-family="Georgia,serif" font-size="38" font-weight="bold" font-style="italic">Glycine</text>
       <g fill="none" stroke-linecap="round" stroke-width="5">
-        <path d="M96 146h39m41 0h37m-57-19V96m-1 71v29m92-63 27-23m-20 29 26-22m-32 42 32 20"/>
+        <path d="M96 146l39-1m41 0 37 1m-57-19-1-31m0 71 1 29m92-63 27-23m-20 29 26-22m-32 42 32 20"/>
         <path stroke="#f4b92a" stroke-width="35" d="M141 212l34-3" opacity=".72"/>
       </g>
       <g font-family="Arial,sans-serif" font-size="32" font-weight="bold" stroke="none" fill="#222f59" text-anchor="middle">
@@ -45,16 +49,18 @@
       </g>
     </g>
     <g transform="translate(432 180) rotate(7) scale(.9)">
-      <path fill="#233952" opacity=".7" d="M7 9h159v172l-48 34H7Z"/>
-      <path fill="#ffdb60" d="M-3 0l159-2 3 166-45 39L0 199Z"/>
-      <path fill="#fff1a5" d="M159 164l-45 39-3-44Z"/>
+      <g filter="url(#pencil)">
+        <path fill="#233952" opacity=".7" d="M7 9h159v172l-48 34H7Z"/>
+        <path fill="#ffdb60" d="M-3 0l159-2 3 166-45 39L0 199Z"/>
+        <path fill="#fff1a5" d="M159 164l-45 39-3-44Z"/>
+      </g>
       <g fill="#203257" stroke="none" text-anchor="middle" font-weight="bold">
         <text x="76" y="100" font-family="Georgia,serif" font-size="112">G</text>
         <text x="75" y="148" font-family="Courier New,monospace" font-size="45">Gly</text>
       </g>
       <path fill="none" d="M23 163q29-8 74-4" stroke-width="4"/>
     </g>
-    <g transform="translate(492 133) rotate(-8)">
+    <g filter="url(#pencil)" transform="translate(492 133) rotate(-8)">
       <circle r="49" cx="3" cy="6" fill="#294057"/>
       <circle r="49" fill="#fff5cf"/>
       <circle r="40" fill="#258768" stroke="none"/>

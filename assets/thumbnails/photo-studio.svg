@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410">
   <defs>
+    <filter id="pencil">
+      <feTurbulence type="turbulence" baseFrequency=".16" numOctaves="3" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
       <circle cx="2" cy="2" r="1.35" fill="#492841"/>
     </pattern>
@@ -14,25 +18,26 @@
     <clipPath id="left"><path d="M0 0h157v264H0Z"/></clipPath>
     <path id="hills" d="M0 112l33-25 57 39 47-55 70 59 41-19 32 26 55-38 45 24v52H0Z"/>
     <path id="shore" d="M0 123l47-4 63 27 74-31 85 43 60-23 51 8v36H0Z"/>
-    <path id="waves" d="M0 194l66-3m-16 16h90m-47 18h80m-28 22h45m-167-6h30m174-50h46m-66 10 69 1m-57 8h44m-39 10h35m-27 11h18m47-39h64m-46 32h56m-73 13h22"/>
+    <path id="waves" d="M12 198l108-2m-21 24h68m40-30h48m-69 17 64-1m-44 18h27m69 18h46"/>
     <path id="pine" d="M0 0l-14 38 8-2-17 31 12-2-22 41h66L12 65l10 3L6 36l8 3Z"/>
   </defs>
   <path fill="#f2a378" d="M0 0H600V410H0Z"/>
   <path fill="url(#grain)" opacity=".43" d="M0 0H600V410H0Z"/>
   <path fill="url(#film)" d="M-60 0H730V85H-60Z" transform="translate(-4 312) rotate(-27)"/>
-  <path fill="url(#film)" d="M-60 0H730V85H-60Z" transform="translate(-14 446) rotate(-23)"/>
   <g transform="translate(99 88) rotate(-5)">
-    <path fill="#56334a" d="M-5 0h419v321H-5Z"/>
-    <path fill="#fff2d8" stroke="#352737" stroke-width="4" d="M-16-14l413-2-2 318-410 4Z"/>
-    <path fill="url(#sunset)" d="M0 0h380v264H0Z"/>
+    <g filter="url(#pencil)">
+      <path fill="#56334a" d="M-5 0h419v321H-5Z"/>
+      <path fill="#fff2d8" stroke="#352737" stroke-width="6.5" stroke-linejoin="round" d="M-16-14Q140-19 397-16l-2 318-410 4Z"/>
+    </g>
+    <path fill="url(#sunset)" d="M0 0l380 1v263L0 263Z"/>
     <circle cx="250" cy="110" r="52" fill="#fff195"/>
-    <path d="M35 50h137m-75 13h85m114-28h65m-42 9h61" stroke="#ffd2a0" stroke-width="6" opacity=".6"/>
+    <path d="M35 50h137m114-15h65" stroke="#ffd2a0" stroke-width="6" opacity=".6"/>
     <use href="#hills" fill="#a24c68"/><use href="#hills" fill="url(#grain)"/>
     <use href="#shore" fill="#492d53"/>
     <use href="#waves" fill="none" stroke="#ffdb82" stroke-width="4"/>
     <g clip-path="url(#left)">
-      <path fill="#c6cdbe" d="M0 0h380v264H0Z"/>
-      <path d="M35 50h137m-75 13h85" stroke="#ede9d9" stroke-width="6"/>
+      <path fill="#c6cdbe" d="M0 0l380 1v263L0 263Z"/>
+      <path d="M35 50h137" stroke="#ede9d9" stroke-width="6"/>
       <use href="#hills" fill="#82949a"/><use href="#hills" fill="url(#grain)"/>
       <use href="#shore" fill="#4d5966"/>
       <use href="#waves" fill="none" stroke="#edf1dc" stroke-width="4"/>
@@ -41,18 +46,16 @@
       <use href="#pine" x="78" y="145" fill="#253340"/>
       <use href="#pine" transform="translate(110 190) scale(.66)" fill="#253340"/>
     </g>
-    <g transform="translate(299 214)" stroke="#392841" stroke-width="3" stroke-linejoin="round">
-      <path fill="#f84f38" d="M-59 0H60L43 21h-83Z"/>
-      <path d="M0 0v-105"/>
-      <path fill="#fff8d6" d="M5-96L51-6H5Z"/>
-      <path fill="#ffdb84" d="M-6-71v65h-42Z"/>
+    <g transform="translate(299 214)" stroke="#392841" stroke-width="4.5" stroke-linejoin="round">
+      <path filter="url(#pencil)" fill="#f84f38" d="M-59 0H60L43 21h-83Z"/>
+      <path d="M0 0v-105" stroke-width="3"/>
+      <path fill="#fff8d6" d="M7-96Q33-65 51-6H7Z"/>
+      <path fill="#ffdb84" d="M-7-71v65h-42Q-31-47-7-71Z"/>
       <path fill="#fc5740" d="M1-104l-34 6 34 10Z"/>
     </g>
-    <path d="M157 0v264" stroke="#fff9e3" stroke-width="7"/>
-    <circle cx="157" cy="157" r="30" fill="#fff8db" stroke="#352b3e" stroke-width="4"/>
+    <path d="M157 0v264" stroke="#fff9e3" stroke-width="9"/>
+    <circle cx="157" cy="157" r="34" fill="#fff8db" stroke="#352b3e" stroke-width="6"/>
     <path d="M151 146l-11 11 11 11m12-22 11 11-11 11" fill="none" stroke="#32283c" stroke-width="5"/>
-    <path d="M22 280h325" stroke="#8f7162" stroke-width="3"/>
-    <circle cx="245" cy="280" r="9" fill="#f26148" stroke="#372d40" stroke-width="3"/>
   </g>
-  <path fill="#ffe7a3" stroke="#483043" stroke-width="3" d="M508 39l10 33 31 9-31 9-10 33-9-33-31-9 31-9ZM66 271l7 23 23 7-23 8-7 23-7-23-22-8 22-7Z"/>
+  <path fill="#ffe7a3" stroke="#483043" stroke-width="4.5" d="M508 39l10 33 31 9-31 9-10 33-9-33-31-9 31-9ZM66 271l7 23 23 7-23 8-7 23-7-23-22-8 22-7Z"/>
 </svg>

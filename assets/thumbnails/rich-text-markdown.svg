@@ -1,53 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410">
   <defs>
+    <filter id="pencil">
+      <feTurbulence type="turbulence" baseFrequency=".15" numOctaves="3" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <pattern id="screen" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
       <circle cx="3" cy="3" r="1.6" fill="#113d46"/>
     </pattern>
-    <pattern id="type" width="29" height="12" patternUnits="userSpaceOnUse">
-      <path d="M1 3h18m4 0h5" stroke="#203444" stroke-width="4"/>
-    </pattern>
-    <pattern id="light" width="29" height="12" patternUnits="userSpaceOnUse">
-      <path d="M1 3h18m4 0h5" stroke="#fff2cd" stroke-width="4"/>
-    </pattern>
-    <path id="page" d="M0 3L155 0l40 41-2 217-91-1L0 260l2-167Z"/>
+    <path id="page" d="M0 3Q69 5 155 0l40 41-2 217-91-1L0 260l2-167Z"/>
     <path id="swap" d="M-80 17Q-10-24 47 1L41-21 87 21 29 34 44 17Q-4-2-79 26Z"/>
   </defs>
   <path fill="#64c9b5" d="M0 0H600V410H0Z"/>
   <path fill="url(#screen)" opacity=".36" d="M0 0H600V410H0Z"/>
   <path fill="#b9e5c7" d="M0 332L600 19v61L0 397ZM0 299L600 0H571L0 287Z" opacity=".62"/>
-  <g stroke="#1e303d" stroke-width="4" stroke-linejoin="round">
+  <g stroke="#1e303d" stroke-width="6" stroke-linejoin="round">
     <g transform="translate(42 101) rotate(-9)">
-      <use href="#page" x="8" y="11" fill="#224654"/>
-      <use href="#page" fill="#fff4d3"/>
-      <path fill="#e4bf79" d="M155 1l1 43 38-3Z"/>
+      <g filter="url(#pencil)">
+        <use href="#page" x="8" y="11" fill="#224654"/>
+        <use href="#page" fill="#fff4d3"/>
+        <path fill="#e4bf79" d="M155 1l1 43 38-3Z"/>
+      </g>
       <path stroke="#e89279" stroke-width="2" d="M20 7v245"/>
       <g stroke="none" fill="#203444" font-family="Georgia,serif">
         <text x="31" y="108" font-size="98" font-weight="bold">B</text>
         <text x="113" y="108" font-size="84" font-style="italic">i</text>
         <path d="M34 126h136v6H34Z"/>
-        <path d="M33 146h137v35H33Zm0 48h140v22H33Zm0 23h86v12H33Z" fill="url(#type)"/>
+        <path d="M36 159l41 1m15 0 66-2M36 181h122M36 203l76 1" stroke="#203444" stroke-width="8" stroke-linecap="round"/>
       </g>
-      <path d="M31 162l128-3" stroke="#ffb825" stroke-width="15" opacity=".66"/>
+      <path d="M29 162l134-5" stroke="#ffb825" stroke-width="22" opacity=".68"/>
     </g>
     <g transform="translate(369 66) rotate(8)">
-      <use href="#page" x="9" y="10" fill="#18444a"/>
-      <use href="#page" fill="#202a47"/>
-      <path d="M155 0l1 43 38-2Z" fill="#7281a5"/>
+      <g filter="url(#pencil)">
+        <use href="#page" x="9" y="10" fill="#18444a"/>
+        <use href="#page" fill="#202a47"/>
+        <path d="M155 0l1 43 38-2Z" fill="#7281a5"/>
+      </g>
       <g font-family="Courier New,monospace" font-size="44" font-weight="bold" stroke="none" fill="#84efcf">
         <text x="20" y="66" font-size="52">##</text>
         <text x="20" y="118">**<tspan fill="#fff2cd">B</tspan>**</text>
         <text x="20" y="162">_<tspan fill="#fff2cd">i</tspan>_</text>
       </g>
-      <path d="M21 184h145v24H21Zm0 24h94v12H21Z" fill="url(#light)" stroke="none"/>
-      <path d="M34 180l112-1" stroke="#ffbb4e" stroke-width="6"/>
-      <path d="M122 216v13" stroke="#ff7975" stroke-width="8"/>
+      <path d="M24 186l111-2M24 209h45m18 0h39" stroke="#fff0c4" stroke-width="8" stroke-linecap="round"/>
+      <path d="M143 198v20" stroke="#ff7975" stroke-width="9"/>
     </g>
-    <g fill="#f8614a">
-      <use href="#swap" transform="translate(298 147)" fill="#253549"/>
-      <use href="#swap" transform="translate(296 140)"/>
+    <g filter="url(#pencil)" fill="#f8614a" stroke-width="5">
+      <use href="#swap" transform="translate(289 146)" fill="#253549"/>
+      <use href="#swap" transform="translate(287 139)"/>
       <use href="#swap" transform="translate(302 258) rotate(180)" fill="#253549"/>
       <use href="#swap" transform="translate(300 251) rotate(180)"/>
     </g>
   </g>
-  <path stroke="#fff1c5" stroke-linecap="round" stroke-width="6" d="M274 95l-8-17m29 13 2-29m19 32 12-19M286 302l-8 20m30-15 2 28m18-34 11 18"/>
+  <path stroke="#fff1c5" stroke-linecap="round" stroke-width="8" d="M274 95l-8-17m29 13 2-29m19 32 12-19M286 302l-8 20m30-15 2 28m18-34 11 18"/>
 </svg>

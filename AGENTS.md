@@ -50,7 +50,7 @@ backend for a new card. Use projects.js for catalog examples and README.md for l
 5. **Create both SVGs.** Reuse the conventions in neighboring files.
    - `assets/thumbnails/<id>.svg` is original hand-coded art, with
      `viewBox="0 0 600 410"`. Draw a distinctive object or action from the
-     project. Use cut paper, ink, halftones, uneven lines or small imperfections.
+     project. Follow the thumbnail design guidelines below.
      Leave room at top center for tape. No generated illustrations, generic
      stock icons, exhibit numbers or corner arrows.
    - `assets/previews/<id>.svg` shows the actual opening screen at the same
@@ -78,6 +78,31 @@ backend for a new card. Use projects.js for catalog examples and README.md for l
    order. Preserve every entry and field if changing the organizer.
    Keep the public README exhibit list up to date. Avoid hard-coded counts
    or one-off homepage logic.
+
+## Thumbnail design guidelines
+
+Compare the new art with `rsvp-reader.svg`, `what-your-browser-knows.svg`,
+`cue-card-maker.svg` and `covert.svg` in `assets/thumbnails/`. Aim for the
+same pencil or chalk edges, bold shapes and cut-paper shadows. Keep each
+project's own subject and palette.
+
+- Start with one recognizable action or object. Tilt or overlap a few large
+  shapes. Use a limited palette, a contrasting shadow and a quiet background.
+  A few halftone dots or hatch marks can suggest texture. Remove decorations
+  that compete with the subject.
+- At 600 × 410, try 5–7 unit outlines on the main silhouette and 2–4 units
+  on smaller parts. Vary the weight by eye. Let some edges be defined by
+  color alone. Slightly bowed paths, uneven corners and round joins help.
+- For a subtle wobble, try `feTurbulence` with `type="fractalNoise"`,
+  `baseFrequency=".12"` and three octaves feeding `feDisplacementMap`
+  at scale 3–4. Tune it per illustration. Apply it only to selected shapes
+  or groups inside the SVG. Keep it off the whole card and out of previews.
+- Leave small lettering, numbers, fine patterns and precise marks crisp.
+  For example, roughen Snowbound's scarf and hat while keeping the snowflakes
+  and face clean, or roughen the Matrix monitor while leaving the glyphs alone.
+- Check beside the originals at about 220 and 330 CSS pixels wide, with the
+  tape in place. If gaps close, letters blur or edges look furry, simplify
+  the drawing or reduce the displacement. Check filter bounds for clipping.
 
 ## Verify before handing back
 

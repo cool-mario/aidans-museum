@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410">
   <defs>
+    <filter id="pencil">
+      <feTurbulence type="fractalNoise" baseFrequency=".135" numOctaves="3" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <linearGradient id="sky" x2="0" y2="1">
       <stop stop-color="#192553"/><stop offset=".56" stop-color="#6662b0"/><stop offset=".92" stop-color="#f9a9ab"/>
     </linearGradient>
@@ -12,24 +16,24 @@
     </pattern>
     <path id="fir" d="M0 0l-23 49 11-4-27 44 16-3-33 52 45-4v19h21v-19l43 6-31-53 15 2-26-45 10 3Z"/>
     <g id="ball">
-      <path fill="#fffef1" stroke="#263764" stroke-width="4" d="M-64 2C-66-38-34-65 0-64 38-66 64-37 65 2 65 39 35 64-1 64-37 66-65 40-64 2Z"/>
+      <path filter="url(#pencil)" fill="#fffef1" stroke="#202e56" stroke-width="6" d="M-64 2C-66-38-34-65 0-64 38-66 64-37 65 2 65 39 35 64-1 64-37 66-65 40-64 2Z"/>
       <path fill="#b0d6f7" d="M-59-12C-47 38 0 53 45 28L60 9C51 62-5 75-42 45Q-69 22-59-12Z"/>
       <path fill="url(#dots)" d="M-57 4Q-28 65 43 37Q2 82-44 42Q-58 27-57 4Z"/>
     </g>
   </defs>
   <path fill="url(#sky)" d="M0 0H600V410H0Z"/>
-  <path fill="#ffe9ad" d="M112 42C57 65 81 143 145 128 119 170 42 149 45 93Q48 39 112 42Z"/>
+  <path filter="url(#pencil)" fill="#ffe9ad" d="M112 42C57 65 81 143 145 128 119 170 42 149 45 93Q48 39 112 42Z"/>
   <path fill="url(#flurry)" d="M0 0H600V350H0Z"/>
   <path fill="#71689f" d="M0 295L138 178l92 111L398 129l157 149 45-32v128H0Z"/>
   <path fill="#f2b9ca" d="M67 238l71-60 52 63-41-26-8 15-15-15ZM337 187l61-58 76 73-60-33-9 26-22-31Z"/>
   <g fill="#233364">
     <use href="#fir" transform="translate(32 147) scale(1.5)"/><use href="#fir" x="111" y="226"/>
-    <use href="#fir" transform="translate(175 243) scale(.8)"/><use href="#fir" transform="translate(563 121) scale(1.75)"/>
+    <use href="#fir" transform="translate(563 121) scale(1.75)"/>
     <use href="#fir" x="488" y="209"/>
   </g>
   <path fill="#bedfff" d="M0 310Q143 365 301 337T600 311V410H0Z"/>
   <ellipse cx="313" cy="363" rx="136" ry="20" fill="#7284c5"/>
-  <g stroke="#382945" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <g filter="url(#pencil)" stroke="#382945" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
     <path d="M265 237l-70-40-33-41m35 42-44-4m44 2-8-32M359 235l84-47 35-48m-36 48 46-11m-46 11 1-36"/>
   </g>
   <use href="#ball" transform="translate(310 295) scale(1.26 1.13)"/>
@@ -39,14 +43,15 @@
     <circle cx="289" cy="123" r="5"/><circle cx="321" cy="121" r="5"/>
     <circle cx="310" cy="208" r="7"/><circle cx="311" cy="239" r="7"/>
     <circle cx="312" cy="281" r="8"/><circle cx="313" cy="321" r="8"/>
-    <path d="M241 99l126-5 1 11-126 6Z"/>
-    <path d="M268 98l-8-57 77-4 4 60Z"/>
   </g>
-  <path fill="#ff5b52" d="M266 80l74-4 1 19-73 3Z"/>
+  <g filter="url(#pencil)">
+    <path fill="#151e3c" d="M238 98l28-1-7-55q39-5 79-4l4 54 26-2 1 13q-69 8-131 8Z"/>
+    <path fill="#ff5b52" d="M265 78l75-4 1 19-74 4Z"/>
+  </g>
   <path fill="#ff8c32" stroke="#a24834" stroke-width="2" d="M307 128q10 6 1 13l-46-4Z"/>
   <path d="M292 146q16 15 34-5" stroke="#273155" fill="none" stroke-linecap="round" stroke-width="5" stroke-dasharray="1 9"/>
-  <g fill="#ee494e" stroke="#502a4a" stroke-width="4" stroke-linejoin="round">
-    <path d="M329 165q32-13 63 7t52-5l10 31q-33 25-70 0t-53 6Z"/>
+  <g filter="url(#pencil)" fill="#ee494e" stroke="#502a4a" stroke-width="6" stroke-linejoin="round">
+    <path d="M329 165q32-13 63 7t52-5l11 31q-33 25-71 0t-53 6Z"/>
     <path d="M264 156q39 12 83-2l7 24q-40 17-95 1Z"/>
   </g>
   <path d="M280 163l-3 17m18-14-1 17m108-4-8 21m24-17-6 21" stroke="#ffb248" stroke-width="7"/>
