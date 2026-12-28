@@ -49,7 +49,7 @@ dialog button{flex:1}.actions{display:flex;gap:12px;margin-top:22px}
 const $=id=>document.getElementById(id),screenCanvas=$('valley'),ctx=screenCanvas.getContext('2d',{alpha:false}),scene=document.createElement('canvas'),bg=scene.getContext('2d');
 const {sin,cos,PI,round,floor,ceil,abs,min,max,sqrt,exp,hypot,random}=Math,clamp=(x,a,b)=>max(a,min(x,b));
 let W,H,unit,portrait,clock=0,c=ctx,seed=3,smoke,rate=2,audio,muted=true;
-let ledges=[],balls=[],flakes=[],sparks=[],hold=null,stars=[],hover=null;
+let collapses=[],ledges=[],balls=[],flakes=[],sparks=[],hold=null,stars=[],hover=null;
 function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(round(x),round(y),round(w),round(h))}
 function dot(x,y,r,color){r=round(r);for(let j=-r;j<=r;j++){let dx=floor(sqrt((r+.27)**2-j*j));rect(x-dx,y+j,2*dx+1,1,color)}}
@@ -160,18 +160,28 @@ function cabin(x,y,s){
 
 function platform(i,x,y,width,depth){
  x=round(x);y=round(y);width=round(width);
- let p={i,x,y,width,right:x+width-1,d:new Float32Array(width),cap:new Float32Array(width),limit:depth*1.87};
+ let p={i,x,y,width,right:x+width-1,d:new Float64Array(width),cap:new Float32Array(width),rim:new Float32Array(width),limit:depth*1.87};
+ // A quarter ellipse at each end is shared by the snow profile, collisions and rendering.
  for(let j=0;j<width;j++){
- let edge=i===3?1:.71+.29*min(1,j/10,(width-1-j)/10);
- p.cap[j]=depth*(1.25+.66*fbm(j/(42*unit),i+372)+.084*sin(j*.088))*edge
+  const edge=min(j,width-1-j),radius=min(width*.21,16*unit);
+  const u=i===3?0:max(0,1-(edge+.035)/radius);
+  const rim=p.rim[j]=sqrt(1-u*u);
+  p.cap[j]=depth*(1.25+.66*fbm(j/(42*unit),i+372)+.084*sin(j*.088))*rim;
+  p.d[j]=depth*(.65+fbm(j/(46*unit),11+i)*.79)*rim;
  }
- for(let j=0;j<width;j++)p.d[j]=depth*(.65+fbm(j/(46*unit),11+i)*.79)*(.82+.18*min(1,j/7,(width-j)/7));
  return p;
 }
 function height(p,x){let v=clamp(x-p.x,0,p.width-1),j=floor(v);return p.d[j]+(v-j)*(p.d[min(j+1,p.width-1)]-p.d[j])}
 function topAt(p,x){return p.y-height(p,x)}
 function bottomY(p,x,r){let y=topAt(p,x)-r;for(let dx=-floor(r*.84);dx<=r*.84;dx+=2)y=min(y,topAt(p,x+dx)-sqrt(max(0,r*r-dx*dx)));return y+min(1.8,r*.1)}
-function addPowder(p,x,n,w=4){let center=round(x)-p.x;w=ceil(w);for(let j=max(0,center-w);j<=min(p.width-1,center+w);j++){let f=(j-center)/w;p.d[j]=min(p.limit*1.65,p.d[j]+n*(1-f*f)**2)}}
+// Natural snowfall stops at the weather limit. Existing drifts are never trimmed to it.
+function addPowder(p,x,n,w=4){
+ let center=round(x)-p.x;
+ for(let j=max(0,center-w);j<=min(p.width-1,center+w);j++){
+  let f=(j-center)/w;
+  p.d[j]+=min(max(0,p.cap[j]-p.d[j]),n*(1-f*f)**2*p.rim[j])
+ }
+}
 function ledgeArt(p){
  let {x,y,width:w,i}=p;seed=74+i*51;c=bg;
  // Overlapping rows of dark, broken basalt and translucent hanging ice.
@@ -196,7 +206,7 @@ function powder(p){
  let ground=p.i===3;
  for(let j=0;j<p.width;j++){
  let x=p.x+j,d=p.d[j],y=round(p.y-d),b=ground?H:p.y+1;
- if(!ground){let edge=min(j,p.width-1-j);if(edge<6){y+=round(min(d*.55,(6-edge)**2*.16));d=p.y-y}}
+
  rect(x,y,1,b-y,'#c2ddff');
  let a=round(y+d*(.52+.12*sin(j*.09)+.085*sin(j*.21)));
  rect(x,y,1,max(1,a-y),'#e7f5ff');
@@ -215,6 +225,8 @@ function base(b){while(b.low)b=b.low;return b}
 function sync(b){while(b.high){let h=b.high;h.x=b.x;h.y=b.y-(b.r+h.r)*.89;h.vx=b.vx;h.vy=b.vy;h.p=null;b=h}}
 function complete(b){return !!b.high?.high}
 function board(initial=true){
+ const old=ledges;
+ collapses=[];
  let u=unit,hh=H,types=portrait?[[.045,.46,.415],[.28,.68,.47],[.545,.349,.413]]:[[.053,.416,.269],[.356,.594,.29],[.71,.458,.24]];
  ledges=types.map(([x,y,w],i)=>platform(i,W*x,hh*y,W*w,14*u));
  ledges.push(platform(3,0,H*.954,W+1,18*u));
@@ -233,6 +245,8 @@ function resize(){
  let w=innerWidth,h=innerHeight,ow=W,oh=H,ou=unit;
  portrait=w/h<1.14;H=portrait?480:384;W=round(H*w/h);unit=min(1,W/(portrait?272:535));
  if(W===ow&&H===oh)return;
+ // Complete any remaining transfer before resampling the old terrain.
+ if(ow)settleCollapses(2);
  screenCanvas.width=scene.width=W;screenCanvas.height=scene.height=H;
  board(!ow);
  if(ow){
@@ -256,7 +270,7 @@ function snowfall(dt){
  if(f.x<0)f.x+=W;if(f.x>=W)f.x-=W;
  let landed=false;
  for(let p of ledges){
- if(f.x<p.x||f.x>p.right||y>p.y||f.y<p.y-p.limit*1.7)continue;
+ if(f.x<p.x||f.x>p.right||y>p.y)continue;
  let top=topAt(p,f.x);
  if(f.y>=top&&y<=top+2&&(!f.back||p.i===3)){
  if(height(p,f.x)<p.cap[round(f.x-p.x)])addPowder(p,f.x,(f.r===2?1.24:.68)*unit,6);
@@ -267,11 +281,14 @@ function snowfall(dt){
  }
  // Wind brings more powder under the ledges, and loose snow settles on steep slopes.
  for(let p of ledges){
- let a=p.d;
+ const a=p.d,rim=p.rim,fall=dt*unit*[0,.052,.14,.51][rate];
  for(let j=0;j<a.length;j++){
- if(a[j]<p.cap[j])a[j]+=dt*unit*[0,.052,.14,.51][rate];
- if(j){let diff=a[j]-a[j-1],move=diff*min(.24,dt*(abs(diff)>.63?21:1.1));a[j]-=move;a[j-1]+=move}
- if(a[j]>p.cap[j])a[j]-=min(a[j]-p.cap[j],dt*.39)
+  a[j]+=min(max(0,p.cap[j]-a[j]),fall*rim[j]);
+  if(!j)continue;
+  // Exchange snow between neighbors, including at a curved edge, without a sink.
+  const diff=a[j]/rim[j]-a[j-1]/rim[j-1];
+  const move=diff*min(rim[j],rim[j-1])*min(.24,dt*(abs(diff)>.78?17:.56));
+  a[j]-=move;a[j-1]+=move;
  }
  }
 }
@@ -282,18 +299,29 @@ function sound(notes,v=.045){
  notes.forEach((hz,j)=>{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+j*.086;
  o.frequency.value=hz;o.type='sine';o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.013);g.gain.exponentialRampToValueAtTime(.0001,t+.43);o.start(t);o.stop(t+.46)})
 }
+// All snow is measured in square game pixels. A pass has one pickup budget
+// per unit traveled, independent of the number of pointer events or contact width.
+function skim(p,center,reach,area){
+ const lo=max(0,ceil(center-reach)),hi=min(p.width-1,floor(center+reach));
+ let total=0;
+ for(let j=lo;j<=hi;j++){
+  const w=1-((j-center)/reach)**2;
+  const pickup=max(0,min(p.d[j]-.6*unit*p.rim[j],area*.75*w/reach,area-total));
+  p.d[j]-=pickup;total+=pickup
+ }
+ return total
+}
 function gather(b,p,x){
- let r=b.r,dx=x-b.x;
+ const r=b.r,dx=x-b.x;
  if(!dx)return;
  b.angle+=dx/r;
- if(r>30*unit)return;
- let mid=x-p.x+Math.sign(dx)*r*.31,reach=max(2,r*.46),total=0;
- for(let j=max(0,floor(mid-reach));j<=min(p.width-1,ceil(mid+reach));j++){
- let f=abs(j-mid)/reach,removed=max(0,(p.d[j]-1.2)*min(1,abs(dx)*3/reach)*(1-f*f));
- p.d[j]-=removed;total+=removed
- }
- b.r=min(30*unit,sqrt(r*r+total*.73/PI));
- if(total>2&&random()<.35)burst(x,b.y+r-1,1)
+ const remaining=PI*((30*unit)**2-r*r);
+ if(remaining<1e-7)return;
+ const layer=2.18*unit+.057*r;
+ const center=(b.x+x)*.5-p.x;
+ const taken=skim(p,center,max(2,r*.50),min(remaining,abs(dx)*layer));
+ b.r=sqrt(r*r+taken/PI);
+ if(taken>1&&random()<.19)burst(x,b.y+r-1,1)
 }
 function roll(b,p,dest){
  let dx=dest-b.x,n=ceil(abs(dx));if(!n)return;
@@ -315,16 +343,106 @@ function join(b,t){
  let done=complete(root);if(done)root.outfit=floor(random()*4);
  burst(b.x,b.y,done?34:9,done);sound(done?[523,659,784,1047]:[523,698]);
 }
-function crumble(b,extra){
- let p=b.p,x=b.x,stack=[b,b.high,b.high.high,extra];
- for(let q of stack){
- burst(q.x,q.y,18);
- addPowder(p,x+(random()-.5)*b.r,q.r*q.r*1.44/(b.r*2.1),b.r*2.1)
+// Normalize only over usable columns. The missing side of a mound at a ledge
+// flows inward, and the same area is returned even if part of the footprint is offscreen.
+function deposit(p,x,area,full){
+ if(area<=0)return;
+ const w=max(6,1.52*sqrt(full)),margin=min(w*.32,(p.width-1)*.5);
+ const center=clamp(x-p.x,margin,p.width-1-margin);
+ const lo=max(0,ceil(center-w)),hi=min(p.width-1,floor(center+w));
+ const weight=j=>p.rim[j]*(.5+.5*cos(PI*(j-center)/w));
+ let sum=0;
+ for(let j=lo;j<=hi;j++)sum+=weight(j);
+ let overflow=0;
+ for(let j=lo;j<=hi;j++){
+  const share=area*weight(j)/sum;
+  const room=p.i===3?share:max(0,(p.y-8*unit)*p.rim[j]-p.d[j]);
+  p.d[j]+=min(room,share);
+  overflow+=max(0,share-room)
  }
- balls=balls.filter(v=>!stack.includes(v));sound([156,93])
+ // Only exceptionally tall or repeated piles run out of room on a ledge.
+ if(overflow>0)deposit(ledges[3],x,overflow,full)
+}
+function startCollapse(root,stack){
+ const area=stack.reduce((sum,q)=>sum+PI*q.r*q.r,0);
+ const p=root.p,shift=min(p.width*.19,sqrt(area)*.48);
+ const center=clamp(root.x,p.x+shift,p.right-shift);
+ const parts=[];
+ // Sample the actual discs, giving every grain a share of its ball's area.
+ // A brief stagger lets the top fall into the powder kicked up by the base.
+ for(let k=0;k<stack.length;k++){
+  const q=stack[k],grains=[],r=q.r;
+  for(let dy=-floor(r);dy<=r;dy++){
+   const half=floor(sqrt(r*r-dy*dy));
+   for(let dx=-half;dx<=half;dx++){
+    const shade=dy/r+.5*dx/r+.18*random();
+    const color=shade>.91?'#a9cdff':shade>.48?'#d7eeff':shade>-.35?'#f7fdff':'#ffffff';
+    const x=q.x+dx,y=q.y+dy;
+    // Fold outward trajectories back over the lip instead of lining them up on the last column.
+    const offset=sqrt(area)*(.67*(random()+random()-1)+.44*dx/r);
+    const span=max(1,p.width-2);
+    const target=p.x+.5+span-abs(abs(center+offset-p.x-.5)%(2*span)-span);
+    const vy=-(10+random()*35)*unit,gravity=540+random()*230;
+    const fall=max(0,topAt(p,target)-y);
+    const time=(-vy+sqrt(vy*vy+2*gravity*fall))/gravity;
+    grains.push({x,y,target,vy,gravity,time,delay:(k===3?0:k*.034)+random()*.066,color,px:x,py:y})
+   }
+  }
+  const mass=PI*r*r;
+  parts.push({grains,area:mass,each:mass/grains.length,progress:0});
+ }
+ collapses.push({root,p,parts,area,center,age:0});
+ for(let q of stack)burst(q.x,q.y,4);
+}
+function crumble(b,extra){
+ const stack=[b,b.high,b.high.high,extra];
+ startCollapse(b,stack);
+ balls=balls.filter(q=>!stack.includes(q));
+ if(stack.includes(hover))hover=null;
+ sound([156,93])
+}
+function settleCollapses(dt){
+ for(let i=collapses.length-1;i>=0;i--){
+  const pile=collapses[i];pile.age+=dt;
+  let delta=0,done=true;
+  for(let part of pile.parts){
+   const grains=part.grains;
+   let keep=0;
+   for(let g of grains){
+    const t=pile.age-g.delay;
+    if(t>0){
+     const f=min(1,t/g.time);
+     g.px=g.x+(g.target-g.x)*f*(2-f);
+     g.py=g.y+g.vy*t+.5*g.gravity*t*t;
+     if(f===1||(g.px>=pile.p.x&&g.px<=pile.p.right&&g.py>=topAt(pile.p,g.px))){
+      if(random()<.018)burst(g.px,topAt(pile.p,g.px),1);
+      continue
+     }
+    }
+    grains[keep++]=g;
+   }
+   delta+=(grains.length-keep)*part.each;
+   grains.length=keep;
+   part.progress=1-keep*part.each/part.area;
+   if(keep)done=false
+  }
+  deposit(pile.p,pile.center,delta,pile.area);
+  if(done)collapses.splice(i,1)
+ }
+}
+function drawCollapses(){
+ for(let pile of collapses){
+  for(let part of pile.parts){
+   for(let g of part.grains)rect(g.px,g.py,1,1,g.color)
+  }
+  if(pile.parts.length===4&&pile.age<.14){
+   c.save();c.globalAlpha=1-pile.age/.14;
+   c.translate(0,round(3*pile.age/.14));snowman(pile.root);c.restore()
+  }
+ }
 }
 function step(dt){
- clock+=dt;snowfall(dt);
+ clock+=dt;snowfall(dt);settleCollapses(dt);
  let held=hold?.b;
  for(let b of balls){
  if(b.low||held&&base(held)===b)continue;
@@ -341,7 +459,7 @@ function step(dt){
  }else{
  let y=b.y;b.vy+=440*dt;b.y+=b.vy*dt;b.x+=b.vx*dt;b.angle+=dt*b.vx*.55/r;
  for(let q of ledges){
- if(b.x<q.x||b.x>q.right||b.vy<0||y-r>q.y||b.y+r<q.y-q.limit*1.7)continue;
+ if(b.x<q.x||b.x>q.right||b.vy<0||y-r>q.y)continue;
  let landing=bottomY(q,b.x,r);
  if((y<=landing+2||q.i===3)&&b.y>=landing){
  b.y=landing;
@@ -400,8 +518,14 @@ screenCanvas.onpointerdown=e=>{
  if(!b&&!p)return;
  if(!b&&height(p,a.x)<1.9*unit){burst(a.x,p.y,3);return}
  if(!b){
- if(balls.length>=110){let old=balls.find(q=>!q.low&&!q.high&&q.p);if(!old)return;addPowder(old.p,old.x,old.r,old.r*1.4);balls.splice(balls.indexOf(old),1)}
- let r=4.7*unit;b=newBall(a.x,bottomY(p,a.x,r),r,p);burst(b.x,b.y,4);sound([290],.025)}
+ if(balls.length>=110){
+  const old=balls.find(q=>!q.low&&!q.high&&q.p);if(!old)return;
+  startCollapse(old,[old]);balls.splice(balls.indexOf(old),1)
+ }
+ // Form the first small ball from a shallow patch, too.
+ let mass=skim(p,a.x-p.x,24*unit,PI*(4.7*unit)**2);
+ if(mass<PI*(2.6*unit)**2){deposit(p,a.x,mass,mass);return}
+ let r=sqrt(mass/PI);b=newBall(a.x,bottomY(p,a.x,r),r,p);burst(b.x,b.y,4);sound([290],.025)}
  hold={b,p,id:e.pointerId,start:a,last:a,stamp:performance.now(),vx:0,vy:0,ox:b.x-a.x,oy:b.y-a.y,moved:fresh,fresh};
  screenCanvas.setPointerCapture(e.pointerId);screenCanvas.style.cursor='grabbing';$('hint').classList.add('gone');
 }
@@ -420,7 +544,7 @@ function move(e){
  h.p=p=null;h.oy=min(0,b.y-a.y+4);h.oy=max(-b.r*.45,h.oy);y=a.y+h.oy
  }
  if(!p&&h.vy>=0){
- for(let q of ledges)if(x>=q.x&&x<=q.right&&a.y>=topAt(q,x)-1&&a.y<=q.y+5){h.p=p=q;h.start={...a};break}
+ for(let q of ledges)if(x>=q.x&&x<=q.right&&a.y>=topAt(q,x)-1&&a.y<=q.y+5){h.p=p=q;h.start={...a};b.x=x;break}
  }
  if(p)roll(b,p,x);else{b.x=x;b.y=y}
  b.p=p;b.vx=0;b.vy=0
@@ -485,7 +609,13 @@ function snowman(root){
  rect(x-w2,t-3*u,2*w2+1,2*u,sc);rect(x-w2+u,t-r*.81,2*u,r*.32,'#515982');
  rect(x-w2-3*u,t-u,2*w2+6*u,2*u,ink);
  }else{
- dot(x,t,w2,hat);rect(x-w2,t-2*u,2*w2+1,3*u,sc);rect(x-w2-1,t,2*w2+3,2*u,hi);dot(x,t-w2-1,2*u,'#ffffff')
+ // Stop the crown at the cuff. Even the smallest face has clearance for both eyes.
+ t=min(t,y-4*u);
+ for(let j=-w2;j<=0;j++){
+  const half=floor(sqrt((w2+.27)**2-j*j));
+  rect(x-half,t+j,2*half+1,1,hat)
+ }
+ rect(x-w2,t-2*u,2*w2+1,3*u,sc);rect(x-w2-1,t,2*w2+3,2*u,hi);dot(x,t-w2-1,2*u,'#ffffff')
  }
 }
 function paint(){
@@ -497,6 +627,7 @@ function paint(){
  let lim=flakes.length*[0,.23,.5,1][rate];
  for(let i=0;i<lim;i++){let f=flakes[i];c.globalAlpha=f.alpha;rect(f.x,f.y,f.r,f.r,'white')}
  c.globalAlpha=1;
+ drawCollapses();
  ledges.forEach(powder);
  for(let b of balls)if(b.p){let y=b.y+b.r;rect(b.x-b.r*.94,y,1.88*b.r,2,'#739adc88');rect(b.x-b.r*.72,y-1,1.44*b.r,2,'#779ce2ac')}
  let t=hold&&!hold.p&&snapTarget(hold.b);
