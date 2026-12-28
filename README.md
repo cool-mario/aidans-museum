@@ -24,6 +24,8 @@ Hover over an illustration to peek inside. If you can’t decide, try **Surprise
 | [Snowbound](https://cool-mario.github.io/aidans-museum/projects/snowbound/) | Drag through the snow, lift a snowball and stack three to build a snowman. Tap it to change its outfit. |
 | [Class Schedule](https://cool-mario.github.io/aidans-museum/projects/semester-planner/) | Try the sample timetable or start blank, add your classes and export the week as a PNG. |
 | [Photo Studio](https://cool-mario.github.io/aidans-museum/projects/photostudio/) | Give the little sailboat a sunset, then hold the picture to compare it with the original. |
+| [Amino Acid Trainer](https://cool-mario.github.io/aidans-museum/projects/amino-acid-trainer/) | Choose what goes on each side of a flashcard, flip it and mark the ones you want to see again. |
+| [Matrix Digital Rain](https://cool-mario.github.io/aidans-museum/projects/matrix-digital-rain/) | Press C or tap the rain to cycle through colors. Use + and − for speed, [ and ] for density, and the backtick to show the controls. |
 
 Use **← Archive** inside any exhibit to find your way back. The sun and moon switch changes the museum wall. Each exhibit keeps its own colors.
 

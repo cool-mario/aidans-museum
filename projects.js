@@ -129,5 +129,25 @@ const projects = [
     "preview": "./assets/previews/cloth-physics.svg",
     "description": "Grab, stretch, and tear a simulated piece of fabric.",
     "style": "cloth"
+  },
+  {
+    "id": "amino-acid-trainer",
+    "title": "Amino Acid Trainer",
+    "subtitle": "memorize the amino acids and forget them all after the exam",
+    "url": "./projects/amino-acid-trainer/index.html",
+    "thumbnail": "./assets/thumbnails/amino-acid-trainer.svg",
+    "preview": "./assets/previews/amino-acid-trainer.svg",
+    "description": "Practice matching amino acid names, structures, codes and classes with quizzes and flashcards that repeat missed questions.",
+    "style": "amino"
+  },
+  {
+    "id": "matrix-digital-rain",
+    "title": "Matrix Digital Rain",
+    "subtitle": "Let me cook i'm about to crack RSA encryption!! 🤓",
+    "url": "./projects/matrix-digital-rain/index.html",
+    "thumbnail": "./assets/thumbnails/matrix-digital-rain.svg",
+    "preview": "./assets/previews/matrix-digital-rain.svg",
+    "description": "Watch colorful columns of characters fall and change their color, speed and density.",
+    "style": "rain"
   }
 ];

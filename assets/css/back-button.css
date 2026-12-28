@@ -56,3 +56,10 @@ header.archive-heading-bar { padding-block:11px; gap:10px; flex-wrap:wrap }
   .studio-heading:has(.archive-link) h1 { grid-column:span 2; width:auto }
   .studio-heading :is(button, select) { padding:8px 1px; font-size:clamp(12px,3.4vw,14px) }
 }
+
+.amino-heading .archive-link { margin-left:auto; border-color:var(--line); background:var(--card) }
+.rain-heading .archive-link { position:fixed; top:20px; left:20px; color:#c5ffcf; background:#001007dc; border-color:#66ea8c99 }
+@media (max-width:560px) {
+  .amino-heading h1 { width:100% }
+  .amino-heading .archive-link { margin-left:0 }
+}

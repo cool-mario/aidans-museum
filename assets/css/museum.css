@@ -176,3 +176,5 @@ footer svg { width:230px; stroke-width:1.3; fill:currentColor }
 [data-style="winter"] .name { font:bold clamp(1.45rem,9cqi,2.1rem)/1.1 ui-rounded,"Trebuchet MS",sans-serif }
 [data-style="planner"] .name { font:bold clamp(1.28rem,8.5cqi,1.9rem)/1.15 var(--mono) }
 [data-style="studio"] .name { font:italic bold clamp(1.5rem,9.5cqi,2.1rem)/1.1 Georgia,serif }
+[data-style="amino"] .name { font:800 clamp(1.1rem,8.6cqi,1.85rem)/1.16 ui-rounded,system-ui,sans-serif }
+[data-style="rain"] .name { font:bold clamp(1.05rem,8cqi,1.8rem)/1.2 var(--mono); letter-spacing:-.055em }

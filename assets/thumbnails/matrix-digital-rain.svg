@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410">
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <circle r="1.7" cx="3" cy="3" fill="#251b48"/>
+    </pattern>
+    <pattern id="scan" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0H5" stroke="#080e19" stroke-width="2"/>
+    </pattern>
+    <pattern id="keys" width="24" height="15" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="20" height="12" rx="2" stroke="#201e37" stroke-width="2" fill="#8f8cad"/>
+      <path fill="#fff2cd" d="M3 2h16v7H3Z"/>
+    </pattern>
+    <path id="glass" d="M161 92Q270 83 417 94Q432 95 433 115L431 252Q430 267 416 269Q290 281 158 269Q141 267 141 250L143 113Q143 94 161 92Z"/>
+    <clipPath id="tube"><use href="#glass"/></clipPath>
+    <g id="a">
+      <text opacity=".35">4</text><text y="21" opacity=".53">M</text><text y="42" opacity=".72">1</text>
+      <text y="63">ﾀ</text><text y="84">8</text><text y="105" fill="#ecfff5">ﾈ</text>
+    </g>
+    <g id="b">
+      <text opacity=".35">ﾆ</text><text y="21" opacity=".54">7</text><text y="42" opacity=".72">ﾐ</text>
+      <text y="63">0</text><text y="84">Z</text><text y="105">ﾗ</text><text y="126" fill="#f0ffe9">3</text>
+    </g>
+  </defs>
+  <path d="M0 0H600V410H0Z" fill="#9182ce"/>
+  <path d="M0 0H600V410H0Z" fill="url(#dots)" opacity=".62"/>
+  <path fill="#443970" d="M0 291l600-46v165H0Z"/>
+  <path fill="url(#dots)" d="M0 291l600-46v165H0Z"/>
+  <path d="M92 364q-59-3-55-45 3-27 36-24l99 13m245 13q30-43 98-39t36 57l-15 19" stroke="#171831" stroke-width="9" fill="none"/>
+  <g transform="rotate(-3 300 205)" stroke="#201d37" stroke-width="5" stroke-linejoin="round">
+    <path fill="#1d1c38" d="M89 318l386-18 79 75-495 2Z"/>
+    <path fill="#8c8ba9" d="M172 276l243 3 11 48-260-1Z"/>
+    <path fill="#777697" d="M122 58l62-20 302 4q23-1 22 24l-1 196-47 41-25-98Z"/>
+    <path fill="#c4b7b6" d="M126 58l59-20 304 4 10 5-46 22Z"/>
+    <path d="M471 80l28-14m-28 26 28-14m-28 27 28-15m-28 28 28-15m-28 28 28-15" stroke-width="4"/>
+    <path fill="#efe1bd" d="M127 56l309 3q25-1 26 23l-2 202q0 20-17 22l-314-1q-20 0-20-21l1-208q0-18 17-20Z"/>
+    <path fill="#aaa0a2" d="M146 76q142-7 282 2 17 1 18 21l-1 164q-1 17-21 18l-277-1q-22-1-21-22l1-160q0-20 19-22Z"/>
+    <use href="#glass" fill="#07151c"/>
+    <g clip-path="url(#tube)" stroke="none" font-family="Courier New,monospace" font-size="22" font-weight="bold">
+      <use href="#b" x="149" y="96" fill="#98ff40"/>
+      <use href="#a" x="169" y="42" fill="#5dfc49"/><use href="#b" x="169" y="182" fill="#5dfc49"/>
+      <use href="#b" x="189" y="116" fill="#00f388"/>
+      <use href="#a" x="209" y="83" fill="#00ffb2"/>
+      <use href="#b" x="229" y="139" fill="#34fdfa"/>
+      <use href="#a" x="249" y="111" fill="#51c5ff"/>
+      <use href="#b" x="269" y="39" fill="#78aaff"/><use href="#a" x="269" y="178" fill="#76acff"/>
+      <use href="#a" x="289" y="128" fill="#9082ff"/>
+      <use href="#b" x="309" y="86" fill="#c68aff"/>
+      <use href="#a" x="329" y="48" fill="#ef7bff"/><use href="#b" x="329" y="164" fill="#ef7bff"/>
+      <use href="#b" x="349" y="119" fill="#ff48db"/>
+      <use href="#a" x="369" y="85" fill="#ff4f86"/>
+      <use href="#b" x="389" y="130" fill="#ff7855"/>
+      <use href="#a" x="409" y="113" fill="#ffde55"/>
+      <path d="M115 168L264 50h44L123 201Zm4 56L320 52h16L119 244Z" fill="#e0fff9" opacity=".09"/>
+      <use href="#glass" fill="url(#scan)" opacity=".48"/>
+    </g>
+    <path d="M132 292h55m7 0h23m5 0h17" stroke-width="6"/>
+    <circle cx="426" cy="294" r="6" fill="#60ff56" stroke-width="3"/>
+    <path d="M96 344l361-3 14 41-390 2v-12Z" fill="#8983a4"/>
+    <path d="M132 319l300 1 39 51-390 1Z" fill="#f4dfb8"/>
+    <path d="M137 325h288l29 40H103Z" fill="url(#keys)" stroke-width="3"/>
+    <path d="M222 352h102l4 12H216Z" fill="#fc9786" stroke-width="3"/>
+    <path d="M493 370q-2-52 32-50 22 1 29 45l-12 11h-43Z" fill="#cabdb2"/>
+    <path d="M496 352q28-7 55-1m-27-31v28" fill="none" stroke-width="3"/>
+  </g>
+  <path d="M82 121L38 96m56 7L71 60m4 80-42-3M531 186l37-44m-28 63 40-15" stroke="#ffe9a7" stroke-linecap="round" stroke-width="7"/>
+</svg>
